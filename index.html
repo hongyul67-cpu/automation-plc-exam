@@ -105,6 +105,8 @@
   .iog table{margin-top:2px; width:100%}
   .iog td{padding:1px 4px; font-size:.72rem; border-color:var(--line)}
   .iog td:first-child{color:var(--ink); font-weight:700; width:44px}
+  /* 폰 폭: 오른쪽 아래 공용 판서 단추(chalk.js)가 「다음 →」·보기 단추를 덮지 않게 아래를 비운다 (2026-12-03) */
+  @media (max-width:700px){ #home, #learn, #io, #tst, #asm, #lad, #add, #rank{padding-bottom:64px} }
   details.blk2 summary{cursor:pointer; font-size:.85rem; font-weight:700; outline:none}
   details.blk2 summary::-webkit-details-marker{display:none}
   details.blk2 summary::before{content:'▾ '; color:var(--acc)}
@@ -344,7 +346,8 @@ body.teach-open #teachwrap #demo, body.teach-open #teachwrap #quiz, body.teach-o
     </div>
 
     <div class="card">
-      <b style="display:block; margin-bottom:4px">2. 단계 선택</b>
+      <div class="row" style="justify-content:space-between; margin-bottom:4px; gap:6px">
+        <b>2. 단계 선택</b><span class="row" id="makerHome" style="gap:4px"></span></div>
       <div class="cond" style="margin-bottom:10px">
         <b style="color:var(--acc)">처음이면 1단계 「📖 배우기」부터 누르세요.</b> 정답을 다 보여주고 넘기기만 하면 됩니다 — 맞힐 필요 없습니다.<br>
         배우기를 한 바퀴 돈 다음에 「🎯 테스트」로 확인하면 됩니다.
@@ -376,6 +379,7 @@ body.teach-open #teachwrap #demo, body.teach-open #teachwrap #quiz, body.teach-o
       <div><b id="learnTitle"></b> <span class="pill" id="learnProg"></span></div>
       <button onclick="goHome()">🏠 처음으로</button>
     </div>
+    <div class="row" id="makerLearn" style="gap:4px; margin-bottom:8px"></div>
     <div class="card">
       <div id="learnBody"></div>
     </div>
@@ -404,6 +408,7 @@ body.teach-open #teachwrap #demo, body.teach-open #teachwrap #quiz, body.teach-o
       <b style="display:block; margin-bottom:8px">📋 I/O 할당표 (참고용)</b>
       <div class="cond" style="margin-bottom:8px">시험지에 인쇄되어 나옵니다 — 외울 필요 없습니다. 주소(X·Y)는 <b>수험자가 직접 배정</b>하는 항목이라 공개문제에도 비어 있습니다.</div>
       <div id="ioWrap"></div>
+      <div id="ioEx" style="margin-top:8px"></div>
     </div>
     <div id="ioLearn"></div>
   </section>
@@ -871,6 +876,108 @@ function ioRows(rows, head){
   return `<table><tr><th>${head}</th><th>기능</th></tr>` +
     rows.map(r=>`<tr><td style="color:var(--acc); font-weight:700">${r.sym}</td><td>${r.fn}</td></tr>`).join('') + `</table>`;
 }
+/* ══════ 연수 메모(2026-12-03 받은 「연수 자료 공유.docx」)에서 가져온 것 ══════
+   ① 실습실 I/O 할당 「한 예」 — MPS 실습 장비 표. 공개문제 64쪽 표(이 도구의 기준)와 이름이 다르다.
+   ② 스텝 짜기 요령 — 「동작 순서를 글로 → 자기유지를 먼저 깔고 → 솔레노이드에 잇기」, 연습 2개.
+      래더는 메모의 GX Works2 사진을 보고 이 도구의 이름(LS·SOL·A스텝)으로 다시 그렸다. */
+const IO_EXAMPLE = {
+  in: [['X00','CS1','공급 후진 센서'],['X01','CS2','공급 전진 센서'],['X02','CS3','가공 상승 센서'],['X03','CS4','가공 하강 센서'],
+       ['X04','CS5','송출 후진 센서'],['X05','CS6','송출 전진 센서'],['X06','CS7','배출 후진 센서'],['X07','CS8','배출 전진 센서'],
+       ['X08','S1','공급 검출 센서'],['X09','S2','용량형 센서'],['X0A','S3','광 센서'],['X0B','S4','유도형 센서'],
+       ['X0C','PB1','START'],['X0D','PB2','STOP'],['X0E','PB3','RESET'],['X0F','EMG','비상']],
+  out:[['Y10','SOL1','공급 전진 솔'],['Y11','SOL2','공급 후진 솔'],['Y12','SOL3','가공 하강 솔'],['Y13','SOL4','송출 전진 솔'],
+       ['Y14','SOL5','배출 전진 솔'],['Y15','DRILL','드릴 모터'],['Y16','CONV','컨베이어 모터'],['Y17','RL','적색 램프'],
+       ['Y18','YL','황색 램프'],['Y19','GL','녹색 램프']]
+};
+function ioExampleHTML(open){
+  const tb = (rows, head) => `<table style="font-size:.8rem"><tr><th>주소</th><th>${head}</th><th>기능</th></tr>` +
+    rows.map(r=>`<tr><td style="color:var(--acc); font-weight:700">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('') + `</table>`;
+  return `<details class="card blk2"${open?' open':''}><summary>📋 한 예: 어느 실습실의 I/O 할당표 (연수 메모)</summary>
+    <div class="cond" style="margin:6px 0">주소를 어떻게 매기는지 <b>보기로만</b> 보세요. 입력은 X00~X0F, 출력은 Y10~Y19 — 미쓰비시는 주소를 16진수로 셉니다(X09 다음이 X0A).</div>
+    <div class="cond" style="margin:0 0 8px; color:var(--warn)">⚠️ 이 표는 실습 장비 이름(CS1~CS8 · S2 용량형 · S3 광 · S4 유도형 · PB1 START …)이라 <b>공개문제 I/O표와 이름이 다릅니다.</b>
+      시험에서는 <b>공개문제 64쪽 표가 기준</b>입니다(CS1~CS8 = LS1~LS8 순서는 같음). 장비마다 다를 수 있어요.</div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; overflow-x:auto">${tb(IO_EXAMPLE.in,'입력')}${tb(IO_EXAMPLE.out,'출력')}</div></details>`;
+}
+/* LS ↔ 미쓰비시 표기 비교표 — 1단계 배우기 */
+function makerCompareHTML(){
+  const rows = [
+    ['프로그램', 'XG5000 (XGI)', 'GX Works2'],
+    ['타이머 걸기', 'TON 펑션블록 · PT = <b>T#2S</b>', '코일에 <b>T1 K20</b> (0.1초 단위 — K30 = 3초)'],
+    ['타이머 다 됨 접점', '<b>T1.Q</b>', '<b>T1</b>'],
+    ['카운터', 'CTU · PV = 5 · R 입력으로 리셋', '코일에 <b>C1 K5</b> · 따로 <b>RST C1</b>'],
+    ['0.5초 켜짐/꺼짐 점멸', '<b>_T1S</b>', '<b>SM412</b> (1초 클럭)'],
+    ['1초 켜짐/꺼짐 점멸', '<b>_T2S</b>', '<b>SM413</b> (2초 클럭)'],
+    ['스텝(내부 릴레이)', '변수 이름 A1 · B1 …', '<b>M1</b> · M2 … (B 체인은 번호대를 떼어 두기, 예: M101~)'],
+    ['입력 · 출력 주소', '수험자가 정함', '수험자가 정함 — X · Y 16진수(X00~X0F)']
+  ];
+  return `<table style="font-size:.85rem"><tr><th></th><th>LS 산전</th><th>미쓰비시</th></tr>` +
+    rows.map(r=>`<tr><td style="color:var(--dim)">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('') + `</table>`;
+}
+/* 연습용 실린더 2개: A = 공급실린더(양솔 SOL1·SOL2, LS1 후진 · LS2 전진), B = 가공실린더(편솔 SOL3, LS3 상승 · LS4 하강).
+   미쓰비시 표기일 때는 연수 메모 사진처럼 주소(X·Y·M)를 위에, 이름을 아래 초록 글자로 쓴다. */
+const EX_ADDR = { START:'X0C', RESET:'X0E', LS1:'X00', LS2:'X01', LS3:'X02', LS4:'X03', SOL1:'Y10', SOL2:'Y11', SOL3:'Y12' };
+const exName = n => { if(!isMel()) return n; const m = /^A(\d+)$/.exec(n); return m ? 'M'+m[1] : (EX_ADDR[n] || n); };
+const exCmt  = n => (isMel() && exName(n)!==n) ? n : '';
+/* rungs: [{c:[전환조건…], hold:true, s:[직렬…], coil, note}] — '!'로 끝나면 b접점 */
+function exLadderSVG(rungs){
+  const nMax = Math.max(...rungs.map(r=>r.c.length + (r.s||[]).length));
+  const W = 76 + (nMax-1)*92 + 190, L = 20, R = W-20, coilX = R-56, mel = isMel(), G = '#86efac';
+  let y = 4, b = '';
+  const cmt = (x, yy, t) => t ? `<text x="${x}" y="${yy}" fill="${G}" font-size="11" text-anchor="middle">${t}</text>` : '';
+  rungs.forEach(r=>{
+    const top = y + 30, yh = top + (mel ? 72 : 44);
+    const all = r.c.concat(r.s || []);
+    b += `<line x1="${L}" y1="${top}" x2="${coilX-13}" y2="${top}" stroke="${WIRE}" stroke-width="2"/>
+          <line x1="${coilX+13}" y1="${top}" x2="${R}" y2="${top}" stroke="${WIRE}" stroke-width="2"/>`;
+    const xs = [];
+    all.forEach((t,i)=>{
+      const isb = t.endsWith('!'), n = isb ? t.slice(0,-1) : t, x = 76 + i*92;
+      b += contact(x, top, exName(n), isb, '#38bdf8') + cmt(x, top+28, exCmt(n)); xs.push(x);
+    });
+    if(r.hold){
+      const bIn = xs[0]-36, bOut = xs[r.c.length-1]+36;
+      b += `<line x1="${bIn}" y1="${top}" x2="${bIn}" y2="${yh}" stroke="${WIRE}" stroke-width="2"/>
+            <line x1="${bIn}" y1="${yh}" x2="${bOut}" y2="${yh}" stroke="${WIRE}" stroke-width="2"/>
+            <line x1="${bOut}" y1="${yh}" x2="${bOut}" y2="${top}" stroke="${WIRE}" stroke-width="2"/>` +
+           contact((bIn+bOut)/2, yh, exName(r.coil), false, '#38bdf8') + cmt((bIn+bOut)/2, yh+28, exCmt(r.coil));
+    }
+    const under = [exCmt(r.coil), r.note].filter(Boolean).join(' · ');
+    b += `<circle cx="${coilX}" cy="${top}" r="13" fill="none" stroke="${WIRE}" stroke-width="2"/>
+          <text x="${coilX}" y="${top-20}" fill="#e8f4ff" font-size="13" text-anchor="middle">${exName(r.coil)}</text>` +
+         (under ? `<text x="${coilX}" y="${top+30}" fill="${G}" font-size="11" text-anchor="middle">${under}</text>` : '');
+    y = (r.hold ? yh + (mel ? 36 : 22) : top + (mel ? 50 : 46));
+  });
+  return `<div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${y+6}" style="width:100%; max-width:${W}px">
+    <line x1="${L}" y1="6" x2="${L}" y2="${y}" stroke="${WIRE}" stroke-width="2"/>
+    <line x1="${R}" y1="6" x2="${R}" y2="${y}" stroke="${WIRE}" stroke-width="2"/>${b}</svg></div>`;
+}
+/* 연수 메모 연습 ① A+ A- B+ B- · ② A+ B+ B- A- (메모 사진의 래더 그대로 — 연습 ②만 RESET b접점이 있다) */
+const STEP_DRILLS = [
+  { t:'A+ A- B+ B-', moves:['A+','A-','B+','B-'], conds:['START','LS2','LS1','LS4','LS3'],
+    steps:[ {c:['START'], hold:true, s:['A5!'], coil:'A1', note:'A+ 시작'},
+            {c:['LS2'], hold:true, s:['A1'], coil:'A2', note:'A-'},
+            {c:['LS1'], hold:true, s:['A2'], coil:'A3', note:'B+'},
+            {c:['LS4'], hold:true, s:['A3'], coil:'A4', note:'B-'},
+            {c:['LS3'], hold:true, s:['A4'], coil:'A5', note:'전체 초기화'} ],
+    outs: [ {c:['A1','A2!'], coil:'SOL1', note:'A 전진'}, {c:['A2'], coil:'SOL2', note:'A 후진'}, {c:['A3','A4!'], coil:'SOL3', note:'B 하강'} ],
+    tip:()=>`SOL1 은 <b>${exName('A1')} 이 켜고 ${exName('A2')} 가 끕니다</b>(${exName('A2')} = 후진할 차례). 편솔 SOL3 도 같은 꼴 — <b>${exName('A3')} · ${exName('A4')}의 b접점</b>. 양솔의 후진 SOL2 는 ${exName('A2')} 하나로 충분합니다(A 는 다음 사이클까지 뒤에 머묾).` },
+  { t:'A+ B+ B- A-', moves:['A+','B+','B-','A-'], conds:['START','LS2','LS4','LS3','LS1'],
+    steps:[ {c:['START'], hold:true, s:['A5!','RESET!'], coil:'A1', note:'A+ 시작'},
+            {c:['LS2'], hold:true, s:['A1'], coil:'A2', note:'B+'},
+            {c:['LS4'], hold:true, s:['A2'], coil:'A3', note:'B-'},
+            {c:['LS3'], hold:true, s:['A3'], coil:'A4', note:'A-'},
+            {c:['LS1'], hold:true, s:['A4'], coil:'A5', note:'전체 초기화'} ],
+    outs: [ {c:['A1','A4!'], coil:'SOL1', note:'A 전진'}, {c:['A4'], coil:'SOL2', note:'A 후진'}, {c:['A2','A3!'], coil:'SOL3', note:'B 하강'} ],
+    tip:()=>`이번엔 A 가 B 를 감싸는 순서라 SOL1 을 끄는 것이 <b>${exName('A4')}</b>(A- 차례)입니다. 출력 규칙은 하나 — <b>그 동작을 시작한 스텝 · 반대 동작 스텝의 b접점</b>. 맨 위 줄의 <b>RESET b접점</b>은 누르는 순간 체인 전체를 떨어뜨립니다.` }
+];
+function drillTableHTML(d){
+  const th = x => `<td style="text-align:center; padding:4px 8px">${x}</td>`;
+  return `<table style="font-size:.85rem; margin:6px 0">
+    <tr><td style="color:var(--dim)">글로 쓴 순서</td>${d.moves.map(m=>th(`<b style="color:var(--gold)">${m}</b>`)).join('')}${th('(끝)')}</tr>
+    <tr><td style="color:var(--dim)">스텝</td>${d.steps.map(st=>th(`<b style="color:var(--acc)">${exName(st.coil)}</b>`)).join('')}</tr>
+    <tr><td style="color:var(--dim)">켜지는 조건</td>${d.conds.map(c=>th(c + (isMel()?`<br><span class="cond">${exName(c)}</span>`:''))).join('')}</tr></table>`;
+}
+
 function buildLearn(key){
   const P1 = [];
   if(key==='io'){
@@ -901,7 +1008,14 @@ function buildLearn(key){
     P1.push(H2('주소는 내가 정한다') +
       P('공개문제의 I/O 할당표를 보면 <b>주소칸이 비어 있습니다.</b> "과제에 맞게 수정하여 사용하시오"라고만 되어 있죠.') +
       P('즉 LS1을 X0으로 할지 X10으로 할지는 <b>수험자가 정하고, 정한 대로 결선하고, 정한 대로 프로그램</b>하면 됩니다.') +
-      TIP('그래서 이 도구도 주소를 정답으로 묻지 않습니다. 기호(LS1·SOL3…)가 어느 기기인지만 확실히 알면 됩니다.'));
+      TIP('그래서 이 도구도 주소를 정답으로 묻지 않습니다. 기호(LS1·SOL3…)가 어느 기기인지만 확실히 알면 됩니다.') +
+      ioExampleHTML(false));
+    P1.push(H2('LS와 미쓰비시 — 표기만 다릅니다') +
+      P('시험장 PLC가 <b>LS 산전(XG5000)</b>일 수도, <b>미쓰비시(GX Works2)</b>일 수도 있습니다. 스텝을 짜는 생각은 똑같고, <b>쓰는 글자만</b> 다릅니다.') +
+      makerCompareHTML() +
+      P('이 도구는 기본이 LS 표기입니다. 첫 화면이나 배우기 맨 위의 <b>「래더 표기」</b> 단추를 누르면 래더 그림·보기의 글자가 미쓰비시 표기로 바뀝니다.') +
+      `<div class="row" style="margin:6px 0 4px">${makerSwitchHTML()}</div>` +
+      TIP('미쓰비시 타이머는 <b>0.1초 단위</b>라 2초는 K20, 3초는 K30 입니다. K 는 「십진수 상수」라는 뜻 — 16진수는 H 를 씁니다.'));
   }
   if(key==='tst'){
     P1.push(H2('테스트동작부터 만드는 이유') +
@@ -921,7 +1035,24 @@ function buildLearn(key){
       P('그리고 그 동작이 <b>끝났다는 신호(리밋스위치)</b>가 다음 스텝의 전환조건이 됩니다. 규칙은 A체인과 똑같습니다:') +
       `<div style="text-align:center; font-size:1.1rem; color:var(--gold); margin:10px 0">
          (전환조건 + B<sub>n</sub>) · B<sub>n-1</sub> → B<sub>n</sub></div>` +
-      TIP('<b>두 개가 동시에 움직이면 전환조건도 두 개</b>가 됩니다 — 둘 다 끝나야 넘어가니까 직렬 AND로 겁니다.'));
+      TIP('<b>두 개가 동시에 움직이면 전환조건도 두 개</b>가 됩니다 — 둘 다 끝나야 넘어가니까 직렬 AND로 겁니다.') +
+      (isMel() ? TIP('미쓰비시(GX Works2)에서는 스텝을 <b>내부 릴레이 M</b>으로 만듭니다 — 예: A1 → M1. 테스트동작 B 체인은 M101 부터처럼 <b>번호대를 떼어 두면</b> 안 엉킵니다.') : ''));
+    P1.push(H2('요령 — 동작 순서를 글로 먼저 씁니다') +
+      P('선도를 보자마자 래더를 그리려 하면 막힙니다. 연수에서 나온 요령은 네 줄입니다.') +
+      `<div class="cond" style="line-height:1.9; font-size:.92rem">
+        ① 동작 순서를 <b>글로 한 줄</b>에 씁니다 — 예: <b style="color:var(--gold)">A+ A- B+ B-</b> (A·B 는 실린더, + 전진·하강, - 후진·상승)<br>
+        ② 동작이 4개면 <b>자기유지 회로 5개</b>(동작 수 + 1)를 먼저 깔아 둡니다. 마지막 하나는 「다 끝났다 → 전체 초기화」.<br>
+        ③ 맨 위 스텝에 <b>시작(START)</b>과 <b>리셋</b>을 걸고, 아래 스텝마다 <b>직전 동작이 끝났다는 센서</b>를 하나씩 넣습니다.<br>
+        ④ 맨 아래에 <b>솔레노이드</b>를 깔고 스텝 접점을 순서대로 잇습니다.</div>` +
+      TIP('연수에서는 공개문제 1번 테스트동작을 이렇게 썼습니다 — <b>B+ D+ C+ 2초 C- D- B- A+ A-</b> (A 공급 · B 가공 · C 송출 · D 배출). 공개문제 1의 B1~B9 와 같은 순서입니다.'));
+    STEP_DRILLS.forEach((d, k)=>{
+      P1.push(H2(`연습 ${k?'②':'①'} ${d.t}`) +
+        P(`A = 공급실린더(양솔 SOL1·SOL2, LS1 후진·LS2 전진), B = 가공실린더(편솔 SOL3, LS3 상승·LS4 하강).`) +
+        drillTableHTML(d) +
+        P('<b>① 자기유지 5개 — 스텝</b>') + exLadderSVG(d.steps) +
+        P('<b>② 솔레노이드 — 스텝 접점으로 잇기</b>') + exLadderSVG(d.outs) +
+        TIP(d.tip()));
+    });
     const bs = BSTEPS[prob.id];
     bs.forEach((st,i)=>{
       const prev = i>0 ? bs[i-1].id : null;
@@ -977,8 +1108,11 @@ function buildLearn(key){
       TIP('공정순서도의 블록 하나하나가 스텝 하나씩입니다. 지연시간이 있으면 그것도 스텝(타이머)으로 셉니다.'));
     P1.push(H2('타이머는 이렇게') +
       P('"1초 지연" 같은 게 나오면 타이머를 씁니다. 지연을 시작시킬 스텝이 타이머를 켜고, <b>타이머가 다 되면 그게 다음 스텝의 전환조건</b>이 됩니다.') +
-      `<div style="text-align:center; color:var(--acc); margin:10px 0">A4 → TON T3 (PT = T#2S) &nbsp;⇒&nbsp; A5의 전환조건 = <b>T3.Q</b></div>` +
-      TIP('시간은 <b>T#1S / T#2S</b>처럼 씁니다(XGI 방식). 타이머가 다 됐다는 접점은 <b>T3.Q</b>입니다.'));
+      (isMel()
+        ? `<div style="text-align:center; color:var(--acc); margin:10px 0">A4 → 코일 T3 K20 &nbsp;⇒&nbsp; A5의 전환조건 = <b>T3</b></div>` +
+          TIP('미쓰비시는 코일 자리에 <b>T3 K20</b>을 바로 씁니다(0.1초 단위 — K20 = 2초). 타이머가 다 됐다는 접점은 그냥 <b>T3</b>입니다. 위 그림은 LS 표기지만 시간 그래프 모양은 똑같습니다.')
+        : `<div style="text-align:center; color:var(--acc); margin:10px 0">A4 → TON T3 (PT = T#2S) &nbsp;⇒&nbsp; A5의 전환조건 = <b>T3.Q</b></div>` +
+          TIP('시간은 <b>T#1S / T#2S</b>처럼 씁니다(XGI 방식). 타이머가 다 됐다는 접점은 <b>T3.Q</b>입니다.')));
     const sts = STEPS[prob.id];
     sts.forEach((st,i)=>{
       const prev = i>0 ? sts[i-1].id : null;
@@ -993,7 +1127,7 @@ function buildLearn(key){
         rung +
         P(`<b>전환조건</b> ${condsTxt(st.cond)} — ${why}`) +
         P(`<b>구동부</b> ${driveText(st)}`) +
-        (st.timer ? TIP(`${st.id}이 타이머 ${st.timer.name}(${st.timer.pt})를 켭니다. 다 되면 <b>${st.timer.name}.Q</b>가 다음 스텝의 전환조건이 됩니다.`) : '') +
+        (st.timer ? TIP(`${st.id}이 타이머 ${st.timer.name}(${mk(st.timer.pt)})를 켭니다. 다 되면 <b>${mk(st.timer.name+'.Q')}</b>가 다음 스텝의 전환조건이 됩니다.`) : '') +
         (driveText(st).includes('OFF') ? TIP('편솔이라 <b>출력을 끊는 것</b>이 곧 복귀입니다. 새 출력을 내는 게 아닙니다.') : ''));
     });
     P1.push(H2('전체를 한 번에') +
@@ -1044,6 +1178,7 @@ function startLearn(key){
 }
 function drawLearn(){
   $('learnBody').innerHTML = learnPages[learnIdx];
+  $('makerLearn').innerHTML = makerSwitchHTML();
   $('learnProg').textContent = `${learnIdx+1} / ${learnPages.length}`;
   $('learnPrev').disabled = learnIdx===0;
   const last = learnIdx === learnPages.length-1;
@@ -1084,6 +1219,8 @@ function renderHome(){
   }).join('');
   /* 주소는 수험자가 배정하는 항목이라 '?'로 채운 열은 아무 정보가 없다 → 기기별 묶음으로 보여준다 */
   $('ioWrap').innerHTML = ioGroupsHTML();
+  $('ioEx').innerHTML = ioExampleHTML(false);
+  $('makerHome').innerHTML = makerSwitchHTML();
   drawTierBar();
 }
 function pickProb(id){
@@ -1268,7 +1405,7 @@ function drawTst(){
       : `<b>${st.id}</b>의 <b style="color:var(--warn)">전환조건</b>은? — 선도의 <b style="color:var(--gold)">${tstIdx+1}단계</b>로 넘어가려면 직전 ${prev} 스텝이 시킨 일이 끝나야 합니다.
          <span class="cond">(${st.id} 구동: ${driveText(st)})</span>`;
     const ans = condsTxt(st.cond);
-    const wrongs = shuffle(Object.keys(SIGNALS).filter(k=>k!==ans && !st.cond.includes(k))).slice(0,3);
+    const wrongs = shuffle(Object.keys(SIGNALS).filter(k=>!st.cond.includes(k)).map(condTxt).filter(o=>o!==ans)).slice(0,3);
     $('tstOpts').innerHTML = shuffle([ans].concat(wrongs)).map(o=>
       `<button class="blk" onclick="ansTst(this)" data-v="${encodeURIComponent(o)}">
         <span>${o}</span><span class="no">${o.split(' · ').map(sigLabel).join(' + ')}</span></button>`).join('');
@@ -1312,7 +1449,7 @@ let ladSteps = [], ladIdx = 0, ladHit = 0, ladTot = 0, ladPhase = 'cond', ladAns
 /* 한 스텝이 출력과 타이머를 동시에 구동하기도 한다(예: 문제1 A2 = 가공모터 회전 + T2 기동) */
 function driveText(s){
   const parts = s.drive.slice();
-  if(s.timer) parts.push(`타이머 ${s.timer.name}(${s.timer.pt}) 기동`);
+  if(s.timer) parts.push(`타이머 ${s.timer.name}(${mk(s.timer.pt)}) 기동`);
   return parts.length ? parts.join(' + ') : '없음';
 }
 /* 구동부 보기의 '뜻' 키 — 항목 순서 뒤집힘·구동/회전 표기차를 같은 것으로 본다.
@@ -1339,6 +1476,44 @@ function startLad(){
   $('ladOrig').innerHTML = origPanel(prob.id, ['flow','disp','cond']) + condPanel(prob) + learnRefPanel('lad');
   drawLad();
 }
+/* ══════ 래더 표기 바꾸기: LS XG5000(XGI) ↔ 미쓰비시 GX Works2 ══════ (2026-12-03)
+   실습실 장비가 미쓰비시인 학교도 있어서 넣었다. 데이터(data.js)는 LS 표기 그대로 두고,
+   화면에 보여 줄 때만 mk() 로 바꾼다. 미쓰비시 표기는 받은 교재 「자동화설비기능사_미쓰비시.pdf」
+   (MELSEC Q · GX Works2) 70·71·78·107쪽과 연수 메모(docx)의 래더 사진으로 확인했다.
+     타이머  TON T3 (PT=T#2S)  ↔  OUT T3 K20   (저속 타이머 0.1초 단위 — K30 = 3초)
+     접점    T3.Q · C1.Q       ↔  T3 · C1
+     카운터  CTU (PV=5, R)     ↔  OUT C1 K5 + RST C1
+     점멸    _T1S(0.5초 ON/OFF) ↔ SM412(1초 클럭) · _T2S(1초 ON/OFF) ↔ SM413(2초 클럭)
+   SM412 는 교재 107쪽에서 봤고, SM413 은 교재에 없어 Q CPU 특수 릴레이 규칙(SM412 다음 칸)을 따랐다.
+   테스트 도중에는 표기를 못 바꾼다(문제를 다시 그리면 채점 1회가 깨진다) — 첫 화면·배우기에서만. */
+const MAKER_KEY = 'plcx_maker';
+let MAKER = (()=>{ try{ return localStorage.getItem(MAKER_KEY)==='mel' ? 'mel' : 'ls'; }catch(e){ return 'ls'; } })();
+const isMel = () => MAKER === 'mel';
+function mk(s){
+  if(!isMel() || s==null) return s;
+  return String(s)
+    .replace(/\b([TC]\d+)\.Q\b/g, '$1')
+    .replace(/T#(\d+(?:\.\d+)?)S/g, (m,n)=>'K' + Math.round(parseFloat(n)*10))
+    .replace(/_T1S/g, 'SM412').replace(/_T2S/g, 'SM413');
+}
+/* 화면 글자(T3)에서 원래 신호 이름(T3.Q)으로 — 설명을 찾을 때 */
+const unmk = t => (SIGNALS[t] || !/^[TC]\d+$/.test(t)) ? t : t + '.Q';
+function setMaker(m){
+  MAKER = (m==='mel') ? 'mel' : 'ls';
+  try{ localStorage.setItem(MAKER_KEY, MAKER); }catch(e){}
+  sClick();
+  if(!$('learn').classList.contains('hide') && learnKey){
+    learnPages = buildLearn(learnKey);
+    learnIdx = Math.min(learnIdx, learnPages.length-1);
+    drawLearn();
+  }else renderHome();
+}
+function makerSwitchHTML(){
+  const b = (k, t) => `<button type="button" class="${MAKER===k?'btn-main':''}" style="padding:5px 10px; font-size:.82rem"
+      onclick="setMaker('${k}')" aria-pressed="${MAKER===k}">${t}</button>`;
+  return `<span class="cond" style="margin-right:4px">래더 표기</span>${b('ls','LS XG5000')}${b('mel','미쓰비시 GX Works2')}`;
+}
+
 /* 래더 한 줄을 그린다.
    전환조건이 2개면 직렬 접점 2개로(선생님 래더의 LS5·LS7처럼), 자기유지 분기는
    전환조건 묶음만 감싸고 직전 스텝 접점은 분기 밖 직렬에 둔다. */
@@ -1346,7 +1521,7 @@ const WIRE = '#7aa7c7';
 /* 전환조건에 '!S3'처럼 앞에 !를 붙이면 b접점(S3̄) — 비금속 판별(S4·S3̄)에 쓴다 */
 const isB    = c => c.charAt(0) === '!';
 const bare   = c => isB(c) ? c.slice(1) : c;
-const condTxt= c => isB(c) ? bare(c) + '̄' : c;              // S3 → S3̄
+const condTxt= c => mk(isB(c) ? bare(c) + '̄' : c);              // S3 → S3̄
 const condName = c => (SIGNALS[bare(c)] || '') + (isB(c) ? ' 아님' : '');
 const condsTxt = a => a.map(condTxt).join(' · ');
 /* 연속동작 종료 조건이 문제마다 다르다 — 대개 소진까지지만 4번은 3사이클 */
@@ -1356,7 +1531,7 @@ const contTxt = () => prob.contCycles ? `${prob.contCycles}사이클 연속 작�
 const contStartTxt = () => prob.contStart || 'PB3';
 const workTxt = () => `${prob.minWork}개 이상` + (prob.minNote ? `(${prob.minNote})` : '');
 /* 화면에 이미 그려진 'S3̄' 같은 표기를 다시 설명으로 바꿀 때 */
-const sigLabel = t => { const b = t.replace('̄',''); return (SIGNALS[b]||'') + (t!==b ? ' 아님' : ''); };
+const sigLabel = t => { const b = t.replace('̄',''); return (SIGNALS[unmk(b)]||'') + (t!==b ? ' 아님' : ''); };
 function contact(cx, cy, label, isB, color){
   const c = color || '#38bdf8';
   return `<line x1="${cx-10}" y1="${cy-12}" x2="${cx-10}" y2="${cy+12}" stroke="${c}" stroke-width="3"/>
@@ -1381,7 +1556,7 @@ function rungSVG(st, prev, condShown){
     <line x1="${railR}" y1="14" x2="${railR}" y2="112" stroke="${WIRE}" stroke-width="2"/>
     <line x1="${railL}" y1="${y}" x2="${coilX-13}" y2="${y}" stroke="${WIRE}" stroke-width="2"/>
     <line x1="${coilX+13}" y1="${y}" x2="${railR}" y2="${y}" stroke="${WIRE}" stroke-width="2"/>`;
-  condXs.forEach((cx,i)=>{ s += contact(cx, y, bare(conds[i]), isB(conds[i]), col); });
+  condXs.forEach((cx,i)=>{ s += contact(cx, y, mk(bare(conds[i])), isB(conds[i]), col); });
   s += contact(prevX, y, prevLabel, reset, '#38bdf8');
   // 코일
   s += `<circle cx="${coilX}" cy="${y}" r="13" fill="none" stroke="${WIRE}" stroke-width="2"/>
@@ -1429,7 +1604,7 @@ function drawLad(){
          <span class="cond">(${st.id} 구동: ${flow})</span>`;
     const ans = condsTxt(st.cond);
     const pool = Object.keys(SIGNALS).map(k=>k);
-    const wrongs = shuffle(pool.filter(k=>k!==ans && !st.cond.includes(k))).slice(0,3);
+    const wrongs = shuffle(pool.filter(k=>!st.cond.includes(k)).map(condTxt).filter(o=>o!==ans)).slice(0,3);
     const opts = shuffle([ans].concat(wrongs));
     $('ladOpts').innerHTML = opts.map(o=>
       `<button class="blk" onclick="ansLad(this)" data-v="${encodeURIComponent(o)}">
@@ -1511,19 +1686,22 @@ function addExampleHTML(p){
   if(/점멸/.test(c)){
     ex.push(exCard('점멸(플리커)',
       `조건이 참일 때 <b>시스템 플래그</b>로 램프를 깜빡인다.`,
-      exFlickSVG(flag),
-      `<b>_T1S</b> = 0.5초 ON/OFF · <b>_T2S</b> = 1초 ON/OFF. 타이머를 따로 안 짜도 이 접점만 직렬로 걸면 램프가 깜빡인다.`));
+      exFlickSVG(mk(flag)),
+      isMel() ? `<b>SM412</b> = 0.5초 ON/OFF(1초 클럭) · <b>SM413</b> = 1초 ON/OFF(2초 클럭). 타이머를 따로 안 짜도 이 접점만 직렬로 걸면 램프가 깜빡인다. (LS 의 _T1S · _T2S 자리)`
+              : `<b>_T1S</b> = 0.5초 ON/OFF · <b>_T2S</b> = 1초 ON/OFF. 타이머를 따로 안 짜도 이 접점만 직렬로 걸면 램프가 깜빡인다.`));
   }
   // 카운터 — 개수를 세는 조건이 있는 문제에만
   if(/(금속|비금속).{0,6}\d개/.test(c.replace(/\s/g,'')) || /저장.{0,6}개수/.test(c)){
-    ex.push(exCard('개수 세기(카운터 CTU)',
-      `공작물이 목표 개수만큼 오면 Q가 켜진다.`,
+    ex.push(exCard(isMel() ? '개수 세기(카운터 C)' : '개수 세기(카운터 CTU)',
+      isMel() ? `공작물이 목표 개수만큼 오면 C1 접점이 켜진다.` : `공작물이 목표 개수만큼 오면 Q가 켜진다.`,
       exCounterSVG(2),
-      `금속=S3, 비금속=S4·S3̄. <b>재질 상관없이 셀 때는 S4</b>로 센다. 리셋(R)은 사이클/연속이 끝날 때(CR·A12).`));
+      `금속=S3, 비금속=S4·S3̄. <b>재질 상관없이 셀 때는 S4</b>로 센다. ` + (isMel()
+        ? `리셋은 따로 <b>RST C1</b> 줄로 — 사이클/연속이 끝날 때(CR·A12).`
+        : `리셋(R)은 사이클/연속이 끝날 때(CR·A12).`)));
   }
   ex.push(exCard('비상정지(부가조건3)',
     `SW4를 누르면 '정지'가 자기유지되고, 적색램프가 깜빡인다.`,
-    exEstopSVG(/1초/.test(p.cond.add3) ? '_T2S' : '_T1S'),
+    exEstopSVG(mk(/1초/.test(p.cond.add3) ? '_T2S' : '_T1S')),
     p.cond.add3));
   return ex.join('');
 }
@@ -1551,6 +1729,22 @@ function exFlickSVG(flag){
   return s+`</svg>`;
 }
 function exCounterSVG(pv){
+  if(isMel()){   // GX Works2: 코일 C1 K2 + 리셋 줄 RST C1 (교재 78쪽 과제18 모양)
+    const L=16,R=390,y1=40,y2=84,cx=330;
+    let s=`<svg viewBox="0 0 400 104" style="width:100%;max-width:400px">
+      <line x1="${L}" y1="14" x2="${L}" y2="98" stroke="${WIRE}" stroke-width="2"/>
+      <line x1="${R}" y1="14" x2="${R}" y2="98" stroke="${WIRE}" stroke-width="2"/>
+      <line x1="${L}" y1="${y1}" x2="${cx-12}" y2="${y1}" stroke="${WIRE}" stroke-width="2"/>
+      <line x1="${cx+12}" y1="${y1}" x2="${R}" y2="${y1}" stroke="${WIRE}" stroke-width="2"/>
+      <line x1="${L}" y1="${y2}" x2="280" y2="${y2}" stroke="${WIRE}" stroke-width="2"/>
+      <line x1="370" y1="${y2}" x2="${R}" y2="${y2}" stroke="${WIRE}" stroke-width="2"/>`;
+    s+=contact(100, y1, 'S4', false, '#38bdf8');
+    s+=coilSVG(cx, y1, `C1 K${pv}`, '#86efac');
+    s+=contact(100, y2, 'CR', false, '#f59e0b');
+    s+=`<rect x="280" y="${y2-11}" width="90" height="22" rx="2" fill="#0a1622" stroke="${WIRE}"/>
+      <text x="325" y="${y2+4}" fill="#cfe" font-size="12" text-anchor="middle">RST C1</text></svg>`;
+    return s;
+  }
   const L=16,R=390,y=44;
   let s=`<svg viewBox="0 0 400 104" style="width:100%;max-width:400px">
     <line x1="${L}" y1="14" x2="${L}" y2="98" stroke="${WIRE}" stroke-width="2"/>
@@ -2194,6 +2388,7 @@ renderHome();
     <button class="tab" data-t="quiz">🏁 모둠대결</button>
     <button class="tab" data-t="pick">🎲 뽑기</button>
     <button class="tab" data-t="sheet">🖨 학습지</button>
+    <button class="tab" data-t="equip">🔌 장비 연결</button>
   </div>
   <div class="row">
     <select id="probSel" onchange="T.changeProb(this.value)"></select>
@@ -2283,6 +2478,50 @@ renderHome();
 </section>
 
 <!-- ══════════ 학습지 ══════════ -->
+<!-- ══════════ 교사용 — 실습실 장비 연결 (2026-12-03 연수 메모) ══════════ -->
+<section id="equip" class="hide">
+  <div style="max-width:860px; margin:0 auto; padding:14px 16px; line-height:1.75">
+    <h2 style="margin:4px 0 6px">🔌 실습실 PLC 연결 — 선생님용</h2>
+    <div class="keys" style="margin-bottom:12px">PLC 교원연수 참가 선생님의 정리 메모(2026-12-03 받음)와 미쓰비시 교재(MELSEC Q · GX Works2)를 바탕으로 했습니다.
+      IP 주소 · 버튼 위치는 <b>그 실습실 기준</b>이니 우리 장비에 맞게 확인하세요. 학생 화면에는 나오지 않습니다.</div>
+    <h3>1. 처음 한 번 — 남은 프로그램 지우기 (CPU 리셋)</h3>
+    <ul>
+      <li>CPU 앞 덮개를 열고 <b>RUN/STOP/RESET</b> 스위치를 RESET 쪽으로 당겼다 놓습니다(메모: 왼쪽으로 약 3초 · 교재: RESET 위치로 약 1초 뒤 STOP).</li>
+      <li>대개는 필요 없고, <b>전 시간 프로그램이 남아 있을 때만</b> 합니다.</li>
+    </ul>
+    <h3>2. PC ↔ PLC 연결</h3>
+    <ul>
+      <li><b>USB</b> — 꽂으면 자동으로 잡힙니다. 네트워크 오류가 날 때만 따로 설정.</li>
+      <li><b>이더넷</b> — PC 의 IPv4 를 <b>직접 입력</b>: 장비 왼쪽 PC <b>192.168.3.10</b>, 오른쪽 PC <b>192.168.3.20</b>(연수 실습실 예).
+        「자동으로 받기」는 PC 1대와 1:1 일 때만 되고, <b>허브로 두 대를 묶으면 안 잡힙니다.</b></li>
+      <li>GX Works2 왼쪽 <b>연결 대상(Connection Destination)</b> → PLC 아이콘 더블클릭 → 허브 연결 항목을 체크하면 허브로 연결됩니다.</li>
+      <li>학생 PC 에 인터넷이 같이 물려 있으면 IP 를 따로 잡아야 해서 번거롭습니다 — <b>실습 중 학생 PC 인터넷은 끊어 두기</b>(메모).</li>
+    </ul>
+    <h3>3. 프로그램 쓰기</h3>
+    <ul>
+      <li>온라인 → PLC 쓰기 창에서 <b>첫 번째 「파라미터+프로그램」</b>을 누르면 아래 항목이 자동으로 골라집니다 → <b>실행</b>.</li>
+    </ul>
+    <h3>4. 자주 쓰는 단축키 (GX Works2)</h3>
+    <table style="font-size:.9rem">
+      <tr><td><b>F4</b></td><td>변환(컴파일) — 회색 줄이 남아 있으면 아직 변환 안 한 것</td></tr>
+      <tr><td><b>F3</b></td><td>모니터 시작</td></tr>
+      <tr><td><b>F2</b></td><td>모니터 해제(쓰기 모드로)</td></tr>
+      <tr><td><b>Alt → O → W</b></td><td>RUN 중 고쳐 쓰기(온라인 변경) — 단축키가 따로 없어 메뉴 순서로</td></tr>
+      <tr><td><b>Ctrl + 화살표</b></td><td>세로줄 긋기 · 그은 데서 다시 움직이면 지우기 (Shift+F9 도 됨)</td></tr>
+      <tr><td><b>F7 / F8</b></td><td>코일 넣기(타이머 <b>T1 K30</b> · 카운터 <b>C1 K5</b>) / 응용 명령(<b>RST C1</b> 등)</td></tr>
+      <tr><td><b>Insert</b></td><td>삽입 ↔ 덮어쓰기 전환 — 커서가 <b>파란색 = 덮어쓰기</b>, <b>보라색 = 삽입</b>. 덮어쓰기가 덜 헷갈립니다.</td></tr>
+    </table>
+    <h3>5. 알아 두면 좋은 것</h3>
+    <ul>
+      <li>타이머는 <b>0.1초 단위</b> — K30 = 3초. K 는 십진수, 16진수는 H.</li>
+      <li>주소가 겹치지 않게 <b>코멘트(주석)</b>를 붙이면 학생이 읽기 쉽습니다. 프로그램이 길면 보기 메뉴에서 줄 높이를 줄입니다.</li>
+      <li>갑자기 <b>T 나 C 가 안 움직이면</b> PLC 를 껐다 켭니다(메모).</li>
+      <li>학생 앱의 <b>「래더 표기」</b> 단추로 래더 글자를 미쓰비시 표기(T1 K20 · SM412 · C1 K5)로 바꿔 보여 줄 수 있습니다.</li>
+      <li>연수 실습실의 I/O 할당 예(입력 X00~X0F · 출력 Y10~Y19)는 학생 앱 1단계 「📋 한 예」에 있습니다. <b>시험 기준은 공개문제 64쪽 표</b>입니다.</li>
+    </ul>
+  </div>
+</section>
+
 <section id="sheet" class="hide">
   <div class="sheetwrap">
     <div class="row noprint">
@@ -2834,7 +3073,7 @@ function drawSheet(){
 let curTab = 'demo';
 function showTab(t){
   curTab = t;
-  ['demo','quiz','pick','sheet'].forEach(k => $(k).classList.toggle('hide', k!==t));
+  ['demo','quiz','pick','sheet','equip'].forEach(k => $(k).classList.toggle('hide', k!==t));
   TW.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.t===t));
   if(t!=='demo') stopPlay();
 }
