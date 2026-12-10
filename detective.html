@@ -16,11 +16,15 @@ dt,dd{padding:.55rem .4rem;margin:0;border-bottom:1px solid #e6eded}dt{font-weig
 .cases{font-size:.9rem;font-weight:700;color:var(--teal)}.options{display:grid;gap:.5rem}.options button:hover:enabled{background:#edf5f3}
 #next{background:var(--teal);color:white;border:0;font-weight:700}#feedback{min-height:1.5em;margin:.8rem 0}
 ol{padding-left:1.5rem}li{margin:.55rem 0}
+input,textarea{font:inherit;color:inherit;border:1px solid #8aa5a3;border-radius:.5rem;padding:.5rem .7rem}
+textarea{display:block;width:100%;margin:.35rem 0 1rem;resize:vertical}
+.identity{display:flex;flex-wrap:wrap;gap:.8rem;margin-bottom:1rem}.identity label{display:grid;gap:.25rem}
+.identity input{width:9rem;max-width:100%}
 </style>
 <main>
   <nav aria-label="수업 자료"><a href="./">PLC 실기 홈</a><a href="index.html?slides=compare">출력·입력 비교 슬라이드</a></nav>
   <h1>멈춘 공정 탐정</h1>
-  <p>가상 설비의 출력 기록을 읽고, 다음 단계로 넘어가려면 어떤 입력을 확인해야 할지 찾아보세요.</p>
+  <p>가상 설비의 출력 기록을 읽고 다음 단계로 넘어갈 때 확인할 입력을 고르세요. 세 사건을 조사한 뒤 판단 근거를 적고 답안 파일을 선생님께 제출하세요.</p>
   <label>실습 과제 <select id="problem"></select></label>
   <section aria-labelledby="scene">
     <div class="cases" id="progress"></div>
@@ -38,6 +42,21 @@ ol{padding-left:1.5rem}li{margin:.55rem 0}
     <ol id="record"></ol>
     <a id="sheet" href="index.html?post=1" target="_blank" rel="noopener">이 과제 실습 후 점검 학습지 열기 (새 창)</a>
   </section>
+  <section id="submission" aria-labelledby="submitTitle" hidden>
+    <h2 id="submitTitle">탐정 보고서 제출</h2>
+    <p>사건마다 어떤 출력 명령을 보았고, 어느 입력이 어떻게 변해 다음 단계로 넘어갔는지 내 말로 설명하세요. 판단을 바꿨다면 그 이유도 적으세요.</p>
+    <form id="report">
+      <div id="explanations"></div>
+      <div class="identity">
+        <label>반 <input name="cls" maxlength="30" required></label>
+        <label>번호 <input name="num" maxlength="20" required></label>
+        <label>이름 <input name="student" maxlength="40" required></label>
+      </div>
+      <button type="submit">학생 답안 파일 받기</button>
+      <p id="saved" role="status"></p>
+    </form>
+  </section>
+  <nav aria-label="과제 채점"><a href="https://hongyul67-cpu.github.io/cheolgyoan-master/grade-practical.html" target="_blank" rel="noopener">교사용 실습 답안 파일 채점 (새 창)</a></nav>
 </main>
 <script src="data.js"></script>
 <script>
@@ -46,9 +65,14 @@ const el = id => document.getElementById(id);
 for(const p of PROBLEMS) el('problem').add(new Option(p.name,p.id));
 const initialProblem=Number(new URLSearchParams(location.search).get('task'));
 if(PROBLEMS.some(p=>p.id===initialProblem)) el('problem').value=initialProblem;
-let scenes=[], number=0, phase='';
+let scenes=[], records=[], number=0, phase='', taskId, answerId;
 function start(){
   const id=Number(el('problem').value), steps=STEPS[id];
+  taskId=id;
+  answerId=crypto.randomUUID();
+  el('submission').hidden=true;
+  el('saved').textContent='';
+  el('explanations').replaceChildren();
   const transitions=[];
   steps.slice(0,-1).forEach((step,i)=>{
     const next=steps[i+1];
@@ -65,6 +89,7 @@ function start(){
     const group=transitions.filter(s=>s.block.dev===dev);
     return dev==='push' ? group.find(s=>!s.energized)||group[0] : group[0];
   }).filter(Boolean);
+  records=scenes.map(()=>({picks:[],observation:''}));
   number=0;
   el('sheet').href='index.html?post='+id;
   el('record').replaceChildren();
@@ -93,6 +118,7 @@ function showScene(){
 }
 function inspect(k,button){
   const {block}=scenes[number];
+  records[number].picks.push(k);
   if(k!==block.ls){
     el('feedback').textContent=k+'은 '+SIGNALS[k]+'를 알립니다. 출력이 지시한 실린더와 이동 방향을 다시 비교하세요.';
     button.disabled=true;
@@ -110,6 +136,7 @@ el('next').onclick=()=>{
   const {step,next,block,energized}=scenes[number];
   if(phase==='observe'){
     const result=step.id+'에서 '+block.sol+' '+(energized?'켜짐':'꺼짐')+' → '+block.ls+' 꺼짐에서 켜짐으로 변화 → '+next.id+' 진입';
+    records[number].observation=result;
     const row=document.createElement('li');row.textContent=result;
     el('record').append(row); el('empty').hidden=true;
     el('feedback').textContent='도착 뒤 기록 · '+block.ls+' 켜짐 (ON). '+SIGNALS[block.ls]+' 입력을 받아 '+next.id+'에 진입했습니다.';
@@ -121,11 +148,48 @@ el('next').onclick=()=>{
     el('progress').textContent='조사 완료';
     el('scene').textContent=scenes.length+'건의 전환 근거를 찾았습니다';
     el('trace').replaceChildren();
-    el('feedback').textContent='아래 기록 중 한 장면을 골라 점검 학습지에 명령, 완료 입력의 변화, 다음 단계를 적으세요.';
+    el('feedback').textContent='아래 탐정 보고서에 사건별 설명을 적어 제출하세요. 점검 학습지에는 한 장면을 골라 기록할 수 있습니다.';
+    records.forEach((record,i)=>{
+      const label=document.createElement('label'), field=document.createElement('textarea');
+      label.textContent=caseTitle(i)+' · 나의 설명';
+      field.name='reason'+i; field.rows=2; field.maxLength=1000; field.required=true;
+      label.append(field); el('explanations').append(label);
+    });
+    el('submission').hidden=false;
     el('next').textContent='같은 과제 다시 조사';phase='done';el('scene').focus();
-  }else{start();el('scene').focus();}
+  }else if(confirm('현재 조사 기록과 작성한 설명을 지우고 같은 과제를 다시 시작할까요?')){start();el('scene').focus();}
 };
-el('problem').onchange=start;
+function caseTitle(i){return '사건 '+(i+1)+' · '+scenes[i].step.id+' '+scenes[i].block.t;}
+el('problem').onchange=()=>{
+  if(records.some(r=>r.picks.length) && !confirm('과제를 바꾸면 현재 조사 기록과 작성한 설명이 지워집니다. 과제를 바꿀까요?')){
+    el('problem').value=taskId;return;
+  }
+  start();
+};
+el('report').onsubmit=event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  for(const field of form.querySelectorAll('input,textarea')){
+    if(!field.value.trim()){
+      field.setCustomValidity('공백 외의 내용을 입력하세요.');field.reportValidity();return;
+    }
+  }
+  const val=key=>form.elements.namedItem(key).value.trim();
+  const answers=records.map((record,i)=>{
+    const picks=record.picks.map(k=>k+' ('+SIGNALS[k]+')');
+    return [caseTitle(i),'최초 판단 · '+picks[0]+' · '+(record.picks[0]===scenes[i].block.ls?'일치':'불일치'),
+      '재시도 순서 · '+(picks.slice(1).join(' → ')||'없음'),'관찰 기록 · '+record.observation,
+      '학생 설명 · '+val('reason'+i)].join('\n');
+  });
+  const payload={type:'practice-answer-v1',tool:'plc',id:answerId,cls:val('cls'),num:val('num'),name:val('student'),
+    task:el('problem').selectedOptions[0].text+' · 멈춘 공정 탐정',answers};
+  const link=document.createElement('a');
+  const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
+  link.href=url;link.download=('PLC탐정_'+payload.cls+'_'+payload.num+'_'+payload.name).replace(/[<>:"/\\|?*]/g,'_')+'.json';
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+  el('saved').textContent='내려받은 JSON 답안 파일을 선생님이 안내한 곳에 제출하세요.';
+};
+el('report').oninput=event=>{event.target.setCustomValidity('');el('saved').textContent='';};
 start();
 </script>
 </html>
