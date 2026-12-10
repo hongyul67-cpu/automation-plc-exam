@@ -311,14 +311,18 @@ body.teach-open #rk-badge{visibility:hidden !important; pointer-events:none !imp
   #teachwrap .sheet ol{margin:2mm 0; padding-left:6mm}
   #teachwrap .sheet .fl{border:1px solid #444; padding:1.5mm 2.5mm; margin-bottom:1.2mm; font-size:10.5pt}
   #teachwrap .sheet .note{font-size:10pt; color:#333}
+  #teachwrap .post-check{break-inside:avoid}
+  #teachwrap .post-check th{width:32%;text-align:left}
+  #teachwrap .post-check td{height:14mm}
   @media print{
     /* 화면은 어두운 테마라 글자가 거의 흰색이다.
        종이는 흰색이므로 글자색도 같이 검정으로 돌려놓지 않으면 학습지가 빈 종이로 나온다.
        (.sheet .blank 의 흰 글자는 빈칸용이라 그대로 둔다 — 더 구체적이라 이 규칙을 이긴다) */
-body.teach-open{background:#fff; color:#000}
+body.teach-open{background:#fff; color:#000;overflow:visible}
+    body.teach-open #teachwrap{position:static;overflow:visible;height:auto;background:white}
     body.teach-open #teachwrap .noprint{display:none !important}
     /* 어느 탭에 있든 Ctrl+P를 누르면 학습지가 나오게 한다 */
-body.teach-open #teachwrap #demo, body.teach-open #teachwrap #quiz, body.teach-open #teachwrap #pick{display:none !important}
+body.teach-open #teachwrap #demo, body.teach-open #teachwrap #quiz, body.teach-open #teachwrap #pick, body.teach-open #teachwrap #equip{display:none !important}
     body.teach-open #teachwrap #sheet{display:block !important}
     body.teach-open #teachwrap .sheetwrap{padding:0; max-width:none}
     body.teach-open #teachwrap .sheet{border-radius:0; margin:0; padding:0}
@@ -2548,6 +2552,8 @@ renderHome();
       <label><input type="checkbox" class="sopt" value="step" checked> A스텝 표</label>
       <label><input type="checkbox" class="sopt" value="io" checked> I/O 할당표</label>
       <label><input type="checkbox" class="sopt" value="cond" checked> 조건 요약</label>
+      <label><input type="checkbox" class="sopt" value="post" checked> 실습 후 점검</label>
+      <button type="button" id="postOnly">점검란만 선택</button>
     </div>
     <div class="row noprint" style="margin-top:8px">
       <label><input type="checkbox" id="ansMode" onchange="T.drawSheet()"> ✅ 교사용 정답본</label>
@@ -3081,9 +3087,27 @@ function drawSheet(){
       </table>`;
   }
 
+  if(opts.includes('post')){
+    h += `<section class="post-check"><h3>⑤ 실습 후 점검 · ${p.name}</h3>
+      <p class="note">확인한 위치에 표시하세요. □ 시뮬레이터　□ 실습 장비<br>
+      멈춘 단계 또는 정상으로 넘어간 단계 하나를 골라, 그때 본 입력과 동작을 적으세요.</p>
+      <table><tbody>
+        <tr><th scope="row">관찰한 단계와 동작</th><td></td></tr>
+        <tr><th scope="row">예상한 입력 신호·상태</th><td></td></tr>
+        <tr><th scope="row">실제로 확인한 입력·상태</th><td></td></tr>
+        <tr><th scope="row">비교한 결과와 판단 근거</th><td></td></tr>
+        <tr><th scope="row">수정·재확인 결과<br>또는 정상 판단 근거</th><td></td></tr>
+      </tbody></table>
+      ${ans?'<p class="note">교사 확인 · 같은 단계와 입력을 비교했는지, 관찰한 상태가 결과를 뒷받침하는지 확인합니다.</p>':''}
+      </section>`;
+  }
   h += `</div>`;
   $('sheetBody').innerHTML = h;
 }
+document.getElementById('postOnly').addEventListener('click',()=>{
+  TW.querySelectorAll('.sopt').forEach(c=>{c.checked=c.value==='post';});
+  drawSheet();
+});
 
 /* ══════════════════════════════════════════════════════════
    화면 전환 · 단축키
