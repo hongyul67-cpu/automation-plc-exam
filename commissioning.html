@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>실습대 시운전 기록 대조</title><style>*{box-sizing:border-box}body{margin:0;background:#eff4f5;color:#182d35;font:16px/1.55 "맑은 고딕",sans-serif}main{max-width:840px;margin:auto;padding:16px}section,header{background:white;border:1px solid #bfd2d5;border-radius:10px;padding:clamp(13px,3vw,26px);margin:10px 0}h1,h2,h3{margin:.25em 0 .6em;line-height:1.36}p{margin:.6em 0}a{color:#075966}nav,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button,nav a{font:inherit;color:#124d57;background:#eef8f8;border:1px solid #72979c;border-radius:6px;padding:6px 11px;cursor:pointer}button:disabled{opacity:.5}button.save{background:#165c66;color:white}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #245b89;outline-offset:2px}.slide,.record{background:#eff6f5;border-left:4px solid #24727b;padding:12px;margin:8px 0}fieldset{border:1px solid #acbfc5;border-radius:6px;padding:11px;margin:13px 0;min-width:0}legend{font-weight:bold}table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border:1px solid #9db2b8;text-align:center;padding:5px}th{background:#e9f2f2}.log{font-size:.93rem}.log th,.log td{padding:4px 3px}.row>label{flex:1 1 120px;min-width:0}input,textarea,select{font:inherit;color:inherit;border:1px solid #829da2;border-radius:4px;max-width:100%;padding:4px}label{display:block;margin:6px 0}input,textarea,select{display:block}input,textarea,.row select{width:100%}textarea{min-height:54px}.blank{border-bottom:1px solid #8fa5ac;min-height:2em}.note{font-size:.93rem}.paper-entry{min-height:2.4em}@media(max-width:480px){main{padding:8px}table{font-size:.88rem}.log{font-size:.83rem}.log th,.log td{padding:4px 2px}}
+@page{size:A4 portrait;margin:13mm}@media print{body{background:white;font-size:10.5pt;color:black}main{max-width:none;padding:0}main>:not(#worksheet),#worksheet button{display:none}#worksheet{padding:0;margin:0;border:0}#worksheet td{height:7mm}.blank{min-height:9mm}#worksheet .log th,#worksheet .log td{padding:2px}.note{font-size:10pt}}
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:12px}.source{border:1px solid #aec7cd;padding:14px;border-radius:6px}.source h4{margin:0}.source p{margin:5px 0}.source b{color:#155f69}.source:nth-child(2){border-style:dashed}#worksheet th,#worksheet td{text-align:left}.write{border-bottom:1px solid #879fa5;min-height:2.5em}.note{color:#314c54}#paperData{font-size:.94em}
+@media(max-width:540px){.sources{grid-template-columns:1fr}#paperData th,#paperData td{padding:3px}}@media print{.write{min-height:12mm}#paperData td{height:9mm}#worksheet p{margin:.45em 0}}</style></head><body>
+<main><header><p>자동화설비 실기 PLC 11~12차시 · 학기 13~17주</p><h1>실습대 시운전 기록 대조</h1><p>같은 밀판 동작을 모형 로그와 가상 실습대 판독 카드에서 찾아 시각·출력을 대조하고, 다시 확인할 점을 짝에게 인계하세요.</p><nav><a href="#slides">설명 슬라이드</a><a href="#worksheet">인쇄 학습지</a><a href="#assignment">파일 과제</a></nav><p><a href="index.html">과목 홈</a> · <a href="transition-sheet.html">이전 수업 · 단계 전환 조건</a></p></header>
+<section id="slides"><h2>설명 슬라이드</h2><div class="slide" aria-live="polite"><h3 id="heading"></h3><p id="bodyText"></p><p id="ask"></p></div><nav><button id="prev">이전 슬라이드</button><span id="position"></span><button id="next">다음 슬라이드</button></nav></section>
+<section id="worksheet"><h2>시운전 후 점검표</h2><p>자동화설비 실기 PLC 11~12차시 · 학기 13~17주　반 ____　번호 ____　이름 __________</p>
+<p>13주 · 관찰자 __________　기록자 __________　관찰할 표시 __________　공통 0초 기준 __________</p>
+<p>14주 · A는 모형 자동 기록, B는 가상 실습대 판독 카드입니다. 0초는 기동 표시가 켜진 시각입니다.</p>
+<table id="paperData"><thead><tr><th>사건</th><th>A · 모형 로그</th><th>B · 가상 실습대 판독 카드</th></tr></thead><tbody><tr><th>기동 표시 켜짐</th><td>0초 · 기동 1 · 벨트 운전</td><td>0초 · 기동 표시 켜짐 · 벨트 운전 표시 켜짐</td></tr><tr><th>밀판 전진 시작</th><td>2초 · 도착 입력 1 · 전진 출력 1</td><td>3초 · 도착 표시 켜짐 · 전진 출력 표시 켜짐</td></tr><tr><th>밀판 복귀 시작</th><td>4초 · 전진 끝 입력 1 · 복귀 출력 1</td><td>6초 · 전진 끝 표시는 가려짐 · 복귀 출력 표시 켜짐</td></tr><tr><th>복귀 끝 확인</th><td>6초 · 복귀 끝 입력 1 · 출력 모두 0</td><td>8초 · 복귀 끝 표시 켜짐 · 구동 출력 표시 모두 꺼짐</td></tr></tbody></table>
+<p>15주 · 같은 사건끼리 짝지어 출처별 시각을 옮겨 적으세요.</p><table><tr><th>사건</th><th>A 시각</th><th>B 시각</th><th>차이(B−A)</th></tr><tr><th>전진 시작</th><td></td><td></td><td></td></tr><tr><th>복귀 시작</th><td></td><td></td><td></td></tr></table>
+<p class="write">16주 · B에서 직접 판독한 표시와 읽지 못한 표시, 원인을 판단할 수 있는 범위</p><p class="write">17주 · 짝의 메모 ‘복귀가 늦었다’를 두 출처·전환 조건·재확인 항목을 넣어 고쳐 쓰세요.</p>
+<button type="button" id="print">빈 학습지 A4 인쇄</button></section>
+<section id="assignment"><h2>파일 과제 · 시운전 인계 기록</h2><p>기동부터 복귀 끝까지 네 사건을 한 단계씩 확인하세요. B는 직접 장비를 관찰한 결과와 구별되는 연습용 가상 자료입니다. 두 기록 모두 기동 표시가 켜진 순간을 0초로 삼습니다.</p>
+<div aria-live="polite"><h3 id="event"></h3><div class="sources"><div class="source"><h4>A · 모형 로그</h4><p id="atime"></p><b id="avalue"></b></div><div class="source"><h4>B · 가상 실습대 판독 카드</h4><p id="btime"></p><b id="bvalue"></b></div></div></div>
+<nav aria-label="기록 이동"><button type="button" id="back">이전 사건</button><span id="step"></span><button type="button" id="forward">다음 사건</button></nav>
+<form id="form"><fieldset><legend>제출자</legend><div class="row"><label>반<input name="cls" required maxlength="30"></label><label>번호<input name="num" required maxlength="15"></label><label>이름<input name="student" required maxlength="30"></label></div></fieldset>
+<fieldset><legend>13주 · 역할과 기준</legend><label>누가 어떤 표시를 보고, 누가 시각을 기록할까요? 두 자료의 공통 0초 기준도 적으세요.<textarea name="plan" required maxlength="600"></textarea></label></fieldset>
+<fieldset><legend>14주 · 출처 A 기록</legend><label>모형 로그에서 전진 시작과 복귀 시작의 출력·시각을 적으세요.<textarea name="model" required maxlength="600"></textarea></label></fieldset>
+<fieldset><legend>14주 · 출처 B 기록</legend><label>가상 실습대 판독 카드에서 같은 두 사건의 표시·시각을 적으세요.<textarea name="bench" required maxlength="600"></textarea></label></fieldset>
+<fieldset><legend>15주 · 같은 사건 대조</legend><label>두 사건 각각에서 B와 A의 시각 차이를 구하세요. 어떤 출력을 짝지었는지도 적으세요.<textarea name="compare" required maxlength="600"></textarea></label></fieldset>
+<fieldset><legend>16주 · 사실과 미확인</legend><label>B에서 복귀 시작 때 실제로 판독된 표시와 가려져 읽지 못한 표시를 구분하세요. 원인에 대해 어디까지 말할 수 있나요?<textarea name="gap" required maxlength="600"></textarea></label></fieldset>
+<fieldset><legend>17주 · 인계 보완</legend><label>짝의 메모 ‘복귀가 늦었다’를 고쳐 쓰세요. 두 출처와 전환 조건, 다시 확인할 항목을 포함하세요.<textarea name="handover" required maxlength="600"></textarea></label></fieldset>
+<p>답안 파일을 내려받아 선생님이 안내한 곳에 제출하세요.</p><button type="submit" class="save">답안 파일 내려받기</button><p id="status" role="status"></p></form></section></main><script>
+const deck=[["13주 · 비교할 사건 하나 정하기","두 자료의 0초는 기동 표시가 켜진 때입니다. 시계가 시작한 기준, 관찰할 표시, 시각을 적을 사람을 정하세요. 교사 지도 실습에서는 선생님이 정한 관찰 위치에서 역할을 나눕니다.","A와 B에서 ‘밀판 전진 시작’을 찾으려면 어떤 표시와 시각을 기록해야 할까요?"],["14주 · 관찰한 출처 적기","A는 모형이 자동으로 남긴 출력·입력 기록입니다. B는 가상의 실습대 장면을 보고 적은 연습용 판독 카드입니다. 같은 시각의 두 값이라도 어디서 얻었는지 표시하세요.","화면의 가상 카드와 직접 본 실습대 관찰을 어떻게 구별해 전달할까요?"],["15주 · 같은 단계끼리 나란히 놓기","두 기록에서 같은 출력이 처음 켜진 순간을 찾습니다. 시각 차이는 B의 시각에서 A의 시각을 빼서 계산합니다. 한 줄씩 같은 시각을 맞춰 놓는 것만으로는 같은 사건인지 알 수 없습니다.","각 기록의 전진 시작끼리, 복귀 시작끼리 대조했나요?"],["16주 · 못 본 값과 0 구분하기","꺼진 표시를 직접 판독했다면 0, 기록에서 보이지 않으면 미확인으로 적습니다. 현재 출력이 켜진 사실만으로 보이지 않은 센서의 정확한 변화 시각을 결정할 수는 없습니다.","가려진 표시의 원인을 판정할 수 있나요? 무엇을 더 확인해야 할까요?"],["17주 · 짝에게 인계하기","다른 관찰자가 같은 사건을 다시 찾을 수 있도록 출처, 기준시각, 전환 조건, 다시 볼 항목을 함께 남깁니다. 짝의 메모에 빠진 정보를 찾아 고쳐 보세요.","‘복귀가 늦었다’는 메모에 어떤 정보가 더 있어야 짝이 대조를 반복할 수 있을까요?"]];
+const records=[[["0초","기동 1 · 벨트 운전"],["0초","기동 표시 켜짐 · 벨트 운전 표시 켜짐"]],[["2초","도착 입력 1 · 전진 출력 1"],["3초","도착 표시 켜짐 · 전진 출력 표시 켜짐"]],[["4초","전진 끝 입력 1 · 복귀 출력 1"],["6초","전진 끝 표시는 가려짐 · 복귀 출력 표시 켜짐"]],[["6초","복귀 끝 입력 1 · 출력 모두 0"],["8초","복귀 끝 표시 켜짐 · 구동 출력 표시 모두 꺼짐"]]];
+const events=["기동 표시 켜짐","밀판 전진 시작","밀판 복귀 시작","복귀 끝 확인"];
+const toolKey='commissioning',taskName='시운전 후 점검표';
+const el=id=>document.getElementById(id),form=el('form');
+let slide=0;
+function drawSlide(){const [title,text,ask]=deck[slide];el('heading').textContent=title;el('bodyText').textContent=text;el('ask').textContent=ask;el('prev').disabled=slide===0;el('next').disabled=slide===deck.length-1;el('position').textContent=(slide+1)+' / '+deck.length}
+el('next').onclick=()=>{slide++;drawSlide()};el('prev').onclick=()=>{slide--;drawSlide()};drawSlide();
+el('print').onclick=()=>window.print();
+const val=n=>form.elements[n].value.trim();
+let prior='',id='';
+form.onsubmit=e=>{
+ e.preventDefault();
+ for(const field of form.querySelectorAll('[required]')){if(!field.value.trim()){field.focus();el('status').textContent='빈칸을 작성하세요.';return}}
+ if(visited.size!==records.length){el('status').textContent='모형 기록을 마지막 시점까지 확인하세요.';el('forward').focus();return}
+ const answer={type:'practice-answer-v1',tool:toolKey,task:taskName,cls:val('cls'),num:val('num'),name:val('student'),answers:collect()};
+ const signature=JSON.stringify(answer);if(prior!==signature){id=crypto.randomUUID();prior=signature}answer.id=id;
+ const link=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(answer,null,2)],{type:'application/json'}));
+ link.href=url;link.download=(taskName+'_'+answer.cls+'_'+answer.num+'_'+answer.name).replace(/[<>:"/\\|?*]/g,'_')+'.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);el('status').textContent='답안 파일을 내려받았습니다. 선생님이 안내한 곳에 전달하세요.';
+};
+
+const visited=new Set();
+let step=0;
+function showRecord(){
+  visited.add(step);
+  el('event').textContent=events[step];
+  const [a,b]=records[step];
+  el('atime').textContent=a[0];el('avalue').textContent=a[1];
+  el('btime').textContent=b[0];el('bvalue').textContent=b[1];
+  el('step').textContent=(step+1)+' / '+records.length;
+  el('back').disabled=step===0;
+  el('forward').disabled=step===records.length-1;
+}
+el('back').onclick=()=>{step--;showRecord()};
+el('forward').onclick=()=>{step++;showRecord()};showRecord();
+function collect(){
+  return [["plan","13주 · 역할과 기준"],["model","14주 · 출처 A 기록"],["bench","14주 · 출처 B 기록"],["compare","15주 · 같은 사건 대조"],["gap","16주 · 사실과 미확인"],["handover","17주 · 인계 보완"]].map(([name,title])=>title+' · '+val(name));
+}
+</script></body></html>
