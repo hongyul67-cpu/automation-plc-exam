@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>멈춘 공정 탐정 · PLC 실기</title>
+<style>
+:root{color-scheme:light;--ink:#172d3a;--teal:#08675b;--line:#cad9d9}
+*{box-sizing:border-box}body{margin:0;background:#edf3f2;color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+main{max-width:800px;margin:auto;padding:1.3rem clamp(1rem,4vw,2.5rem) 3rem}nav,.actions{display:flex;gap:.7rem 1.2rem;flex-wrap:wrap}a{color:var(--teal);text-underline-offset:.2em}
+h1{line-height:1.2;margin:1.5rem 0 .5rem}h2{font-size:1.25rem;margin:.25rem 0 .85rem}p{margin:.5rem 0 1rem}
+select,button{font:inherit;color:inherit;border:1px solid #8aa5a3;border-radius:.5rem;padding:.6rem .8rem;background:white}
+button{cursor:pointer;text-align:left}button:disabled{cursor:default}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #e28c00;outline-offset:2px}
+section{background:white;border:1px solid var(--line);border-radius:.8rem;padding:clamp(1rem,3vw,1.6rem);margin:1rem 0}
+dl{margin:.7rem 0 1rem;display:grid;grid-template-columns:auto 1fr;border-block:1px solid var(--line)}
+dt,dd{padding:.55rem .4rem;margin:0;border-bottom:1px solid #e6eded}dt{font-weight:bold}
+.cases{font-size:.9rem;font-weight:700;color:var(--teal)}.options{display:grid;gap:.5rem}.options button:hover:enabled{background:#edf5f3}
+#next{background:var(--teal);color:white;border:0;font-weight:700}#feedback{min-height:1.5em;margin:.8rem 0}
+ol{padding-left:1.5rem}li{margin:.55rem 0}
+</style>
+<main>
+  <nav aria-label="수업 자료"><a href="./">PLC 실기 홈</a><a href="index.html?slides=compare">출력·입력 비교 슬라이드</a></nav>
+  <h1>멈춘 공정 탐정</h1>
+  <p>가상 설비의 출력 기록을 읽고, 다음 단계로 넘어가려면 어떤 입력을 확인해야 할지 찾아보세요.</p>
+  <label>실습 과제 <select id="problem"></select></label>
+  <section aria-labelledby="scene">
+    <div class="cases" id="progress"></div>
+    <h2 id="scene" tabindex="-1"></h2>
+    <dl id="trace"></dl>
+    <div id="challenge">
+      <p><b>어떤 완료 입력이 켜지는지 확인할까요?</b></p>
+      <div id="options" class="options"></div>
+    </div>
+    <p id="feedback" role="status"></p>
+    <button id="next" type="button" hidden></button>
+  </section>
+  <section aria-labelledby="notes"><h2 id="notes">확인한 근거</h2>
+    <p id="empty">도착 전후의 신호를 비교하면 여기에 기록됩니다.</p>
+    <ol id="record"></ol>
+    <a id="sheet" href="index.html?post=1" target="_blank" rel="noopener">이 과제 실습 후 점검 학습지 열기 (새 창)</a>
+  </section>
+</main>
+<script src="data.js"></script>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+for(const p of PROBLEMS) el('problem').add(new Option(p.name,p.id));
+const initialProblem=Number(new URLSearchParams(location.search).get('task'));
+if(PROBLEMS.some(p=>p.id===initialProblem)) el('problem').value=initialProblem;
+let scenes=[], number=0, phase='';
+function start(){
+  const id=Number(el('problem').value), steps=STEPS[id];
+  const transitions=[];
+  steps.slice(0,-1).forEach((step,i)=>{
+    const next=steps[i+1];
+    if(next.cond.length!==1) return;
+    for(const key of step.flow){
+      const block=BLOCKS[key];
+      if(block?.ls===next.cond[0]){
+        transitions.push({step,next,block,energized:block.dev==='sup'||block.to===1});
+      }
+    }
+  });
+  // 공급, 가공, 송출의 서로 다른 위치를 관찰한다. 송출은 복귀 장면을 우선한다.
+  scenes=['sup','mach','push'].map(dev=>{
+    const group=transitions.filter(s=>s.block.dev===dev);
+    return dev==='push' ? group.find(s=>!s.energized)||group[0] : group[0];
+  }).filter(Boolean);
+  number=0;
+  el('sheet').href='index.html?post='+id;
+  el('record').replaceChildren();
+  el('empty').hidden=false;
+  showScene();
+}
+function showScene(){
+  const {step,next,block,energized}=scenes[number];
+  phase='guess';
+  el('progress').textContent='사건 '+(number+1)+' / '+scenes.length;
+  el('scene').textContent=step.id+' · '+block.t;
+  el('trace').innerHTML='<dt>출력 기록</dt><dd>'+block.sol+' '+(energized?'켜짐 (ON)':'꺼짐 (OFF)')+'</dd>'+
+    '<dt>도착 전 단계</dt><dd>'+step.id+' 유지 · '+next.id+' 진입 대기</dd>';
+  el('feedback').textContent='';
+  el('next').hidden=true;
+  el('challenge').hidden=false;
+  const alternatives=Object.keys(SIGNALS).filter(k=>/^LS\d+$/.test(k)&&k!==block.ls);
+  const choices=[alternatives[(number*2)%alternatives.length],alternatives[(number*2+1)%alternatives.length]];
+  choices.splice((number+Number(el('problem').value))%3,0,block.ls);
+  el('options').replaceChildren(...choices.map(k=>{
+    const button=document.createElement('button');
+    button.type='button'; button.textContent=k+' · '+SIGNALS[k];
+    button.onclick=()=>inspect(k,button);
+    return button;
+  }));
+}
+function inspect(k,button){
+  const {block}=scenes[number];
+  if(k!==block.ls){
+    el('feedback').textContent=k+'은 '+SIGNALS[k]+'를 알립니다. 출력이 지시한 실린더와 이동 방향을 다시 비교하세요.';
+    button.disabled=true;
+    el('options').querySelector('button:enabled')?.focus();
+    return;
+  }
+  el('challenge').hidden=true;
+  el('feedback').textContent='도착 전 기록 · '+k+' 꺼짐 (OFF). '+block.t+' 완료 조건을 기다리고 있습니다.';
+  phase='observe';
+  el('next').textContent='도착 뒤 기록과 비교';
+  el('next').hidden=false;
+  el('next').focus();
+}
+el('next').onclick=()=>{
+  const {step,next,block,energized}=scenes[number];
+  if(phase==='observe'){
+    const result=step.id+'에서 '+block.sol+' '+(energized?'켜짐':'꺼짐')+' → '+block.ls+' 꺼짐에서 켜짐으로 변화 → '+next.id+' 진입';
+    const row=document.createElement('li');row.textContent=result;
+    el('record').append(row); el('empty').hidden=true;
+    el('feedback').textContent='도착 뒤 기록 · '+block.ls+' 켜짐 (ON). '+SIGNALS[block.ls]+' 입력을 받아 '+next.id+'에 진입했습니다.';
+    el('next').textContent=number+1===scenes.length?'사건 정리':'다음 사건';
+    phase='advance';
+  }else if(phase==='advance' && number+1<scenes.length){
+    number++; showScene(); el('scene').focus();
+  }else if(phase==='advance'){
+    el('progress').textContent='조사 완료';
+    el('scene').textContent=scenes.length+'건의 전환 근거를 찾았습니다';
+    el('trace').replaceChildren();
+    el('feedback').textContent='아래 기록 중 한 장면을 골라 점검 학습지에 명령, 완료 입력의 변화, 다음 단계를 적으세요.';
+    el('next').textContent='같은 과제 다시 조사';phase='done';el('scene').focus();
+  }else{start();el('scene').focus();}
+};
+el('problem').onchange=start;
+start();
+</script>
+</html>

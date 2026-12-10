@@ -388,6 +388,7 @@ body.teach-open #teachwrap #demo, body.teach-open #teachwrap #quiz, body.teach-o
         <button class="btn" type="button" onclick="openBoardPro()"
           style="background:none;border:none;color:var(--dim); font-size:.85rem; cursor:pointer">
           📽️ 수업 슬라이드 열기 (이론 수업) →</button>
+        <a class="btn" href="detective.html">멈춘 공정 탐정</a>
         <button class="btn" type="button" onclick="openTeach()"
           style="background:none;border:none;color:var(--dim); font-size:.85rem; cursor:pointer">
           👩‍🏫 실습 수업 도구 (시연 · 모둠대결 · 뽑기 · 학습지) →</button>
@@ -808,11 +809,11 @@ function openTeach(){
    예전에는 board.html 이 따로 있었다. 입구를 index 하나로 모으려고 이 안으로 들여왔다.
    원고는 lesson.js, 화면은 links 의 공용 board-pro.js 가 담당한다.
    펜·형광펜·지우개·선택·가리개·타이머·번호뽑기·전체화면·나가기가 그 안에 들어 있다. */
-function openBoardPro(){
+function openBoardPro(comparisonOnly=false){
   if(!window.BoardPro || !(window.LESSON||[]).length){
     alert('수업자료를 불러오지 못했습니다.'); return;
   }
-  const ALL = window.LESSON;
+  const ALL = comparisonOnly ? window.LESSON.filter(s=>s.u==='8. 출력 명령과 완료 입력') : window.LESSON;
   const units = [...new Set(ALL.map(s=>s.u))];
   const menu = units.map(u=>{
     const list = ALL.filter(s=>s.u===u);
@@ -820,8 +821,8 @@ function openBoardPro(){
              desc:'슬라이드 '+list.length+'장 · '+list[0].t,
              run:{ kind:'lesson', deck:list } };
   });
-  menu.push({ icon:'📚', wide:true, title:'전체 이어서 ('+ALL.length+'장)',
-              desc:'1단원부터 7단원까지 순서대로 진행합니다.',
+  if(!comparisonOnly) menu.push({ icon:'📚', wide:true, title:'전체 이어서 ('+ALL.length+'장)',
+              desc:'첫 단원부터 마지막 단원까지 순서대로 진행합니다.',
               run:{ kind:'lesson', deck:ALL } });
   menu.push({ icon:'⬜', wide:true, title:'빈 칠판',
               desc:'슬라이드 없이 판서만. 필기하며 설명할 때.',
@@ -2554,6 +2555,7 @@ renderHome();
       <label><input type="checkbox" class="sopt" value="cond" checked> 조건 요약</label>
       <label><input type="checkbox" class="sopt" value="post" checked> 실습 후 점검</label>
       <button type="button" id="postOnly">점검란만 선택</button>
+      <a id="detectiveLink" href="detective.html?task=1">선택 과제의 멈춘 공정 탐정</a>
     </div>
     <div class="row noprint" style="margin-top:8px">
       <label><input type="checkbox" id="ansMode" onchange="T.drawSheet()"> ✅ 교사용 정답본</label>
@@ -2613,6 +2615,7 @@ function fillProbSel(){
 }
 function changeProb(id){
   prob = PROBLEMS.find(p => p.id === +id);
+  $('detectiveLink').href='detective.html?task='+prob.id;
   demoReset(); drawSheet();
 }
 
@@ -3089,10 +3092,10 @@ function drawSheet(){
 
   if(opts.includes('post')){
     h += `<section class="post-check"><h3>⑤ 실습 후 점검 · ${p.name}</h3>
-      <p class="note">확인한 위치에 표시하세요. □ 시뮬레이터　□ 실습 장비<br>
+      <p class="note">확인한 위치에 표시하세요. □ 멈춘 공정 탐정　□ 시뮬레이터　□ 실습 장비<br>
       멈춘 단계 또는 정상으로 넘어간 단계 하나를 골라, 그때 본 입력과 동작을 적으세요.</p>
       <table><tbody>
-        <tr><th scope="row">관찰한 단계와 동작</th><td></td></tr>
+        <tr><th scope="row">관찰한 단계와 출력 명령<br>기호 · 켜짐/꺼짐 · 동작</th><td></td></tr>
         <tr><th scope="row">예상한 입력 신호·상태</th><td></td></tr>
         <tr><th scope="row">실제로 확인한 입력·상태</th><td></td></tr>
         <tr><th scope="row">비교한 결과와 판단 근거</th><td></td></tr>
@@ -3164,6 +3167,16 @@ window.Teach = {
   close(){ stopPlay(); TW.classList.add('hide'); document.body.classList.remove('teach-open');
            if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }
 };
+
+const postId = Number(new URLSearchParams(location.search).get('post'));
+if(PROBLEMS.some(p=>p.id===postId)){
+  Teach.open();
+  $('probSel').value = postId;
+  changeProb(postId);
+  showTab('sheet');
+  $('postOnly').click();
+}
+if(new URLSearchParams(location.search).get('slides')==='compare') openBoardPro(true);
 
 })();
 </script></body>
