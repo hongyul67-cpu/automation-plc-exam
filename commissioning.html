@@ -4,10 +4,14 @@
 @page{size:A4 portrait;margin:13mm}@media print{body{background:white;font-size:10.5pt;color:black}main{max-width:none;padding:0}main>:not(#worksheet),#worksheet button{display:none}#worksheet{padding:0;margin:0;border:0}#worksheet td{height:7mm}.blank{min-height:9mm}#worksheet .log th,#worksheet .log td{padding:2px}.note{font-size:10pt}}
 .sources{display:grid;grid-template-columns:1fr 1fr;gap:12px}.source{border:1px solid #aec7cd;padding:14px;border-radius:6px}.source h4{margin:0}.source p{margin:5px 0}.source b{color:#155f69}.source:nth-child(2){border-style:dashed}#worksheet th,#worksheet td{text-align:left}.write{border-bottom:1px solid #879fa5;min-height:2.5em}.note{color:#314c54}#paperData{font-size:.94em}
 @media(max-width:540px){.sources{grid-template-columns:1fr}#paperData th,#paperData td{padding:3px}}@media print{.write{min-height:12mm}#paperData td{height:9mm}#worksheet p{margin:.45em 0}}@media print{#worksheet .write{min-height:32mm;line-height:1.5}#worksheet td{height:9mm}#worksheet th,#worksheet td{font-size:10pt;padding:1.2mm 2mm}#worksheet p{margin:2.1mm 0}}
+</style><style id="aw-styles">
+.aw-unit{background:#fff;color:#142d38;font:16px/1.55 "Malgun Gothic",sans-serif;margin:16px auto;padding:clamp(14px,3vw,25px);border:1px solid #bacfd8;border-radius:12px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;scroll-margin-top:12px}
+.aw-unit .aw-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.aw-unit a,.aw-unit button,.aw-screen{font:inherit;display:inline-block;font-weight:bold;text-decoration:underline;cursor:pointer;min-width:0;color:#074b6a;background:#eaf3f9;padding:6px 10px;border:1px solid #95baca;border-radius:7px;white-space:normal;max-width:100%}.aw-unit h2,.aw-unit h3,.aw-unit p{color:#132e3b;text-align:left;margin:8px 0}.aw-unit button:disabled{opacity:.72;cursor:default}.aw-unit table{border-collapse:collapse;width:100%;font-size:15px;table-layout:auto;min-width:0;color:#102b3c}.aw-unit td,.aw-unit th{color:#102b3c;padding:6px;background:white;white-space:normal;overflow-wrap:anywhere;text-align:left;border:1px solid #abc0c9}.aw-unit th{background:#eaf2f6}.aw-unit output{display:block;margin:10px 0;color:#164e46}.aw-unit .aw-ref{overflow-x:auto}.aw-unit summary{color:#194862;font-weight:700;cursor:pointer}
+@media print{.aw-unit,.aw-screen{display:none!important}}
 </style></head><body>
 <main><header><p>자동화설비 실기 PLC 11~12차시 · 학기 13~17주</p><h1>실습대 시운전 기록 대조</h1><p>같은 밀판 동작을 모형 로그와 가상 실습대 판독 카드에서 찾아 시각·출력을 대조하고, 다시 확인할 점을 짝에게 인계하세요.</p><nav><a href="#slides">설명 슬라이드</a><a href="#worksheet">인쇄 학습지</a><a href="#assignment">파일 과제</a></nav><p><a href="index.html">과목 홈</a> · <a href="transition-sheet.html">이전 수업 · 단계 전환 조건</a></p></header>
 <section id="slides"><h2>설명 슬라이드</h2><div class="slide" aria-live="polite"><h3 id="heading"></h3><p id="bodyText"></p><p id="ask"></p></div><nav><button id="prev">이전 슬라이드</button><span id="position"></span><button id="next">다음 슬라이드</button></nav></section>
-<section id="worksheet"><h2>시운전 후 점검표</h2><p>자동화설비 실기 PLC 11~12차시 · 학기 13~17주　반 ____　번호 ____　이름 __________</p>
+<section id="practice" class="aw-unit"><div id="aw-chooser" class="aw-row"></div><h2 id="aw-topic"></h2><p id="aw-info"></p><div id="aw-ref" class="aw-ref"></div><p id="aw-method"></p><h3 id="aw-question"></h3><div class="aw-row" id="aw-choices"></div><output id="aw-feedback" aria-live="polite"></output><p id="aw-use"></p><div class="aw-row"><a id="aw-handout"></a><a id="aw-plus">쉬운 단계와 심화 보충지</a><a href="#assignment">파일 과제</a></div></section><section id="worksheet"><h2>시운전 후 점검표</h2><p>자동화설비 실기 PLC 11~12차시 · 학기 13~17주　반 ____　번호 ____　이름 __________</p>
 <p>13주 · 관찰자 __________　기록자 __________　관찰할 표시 __________　공통 0초 기준 __________</p>
 <p>14주 · A는 모형 자동 기록, B는 가상 실습대 판독 카드입니다. 0초는 기동 표시가 켜진 시각입니다.</p>
 <table id="paperData"><thead><tr><th>사건</th><th>A · 모형 로그</th><th>B · 가상 실습대 판독 카드</th></tr></thead><tbody><tr><th>기동 표시 켜짐</th><td>0초 · 기동 1 · 벨트 운전</td><td>0초 · 기동 표시 켜짐 · 벨트 운전 표시 켜짐</td></tr><tr><th>밀판 전진 시작</th><td>2초 · 도착 입력 1 · 전진 출력 1</td><td>3초 · 도착 표시 켜짐 · 전진 출력 표시 켜짐</td></tr><tr><th>밀판 복귀 시작</th><td>4초 · 전진 끝 입력 1 · 복귀 출력 1</td><td>6초 · 전진 끝 표시는 가려짐 · 복귀 출력 표시 켜짐</td></tr><tr><th>복귀 끝 확인</th><td>6초 · 복귀 끝 입력 1 · 출력 모두 0</td><td>8초 · 복귀 끝 표시 켜짐 · 구동 출력 표시 모두 꺼짐</td></tr></tbody></table>
@@ -64,4 +68,106 @@ function collect(){
   return [["plan","13주 · 역할과 기준"],["model","14주 · 출처 A 기록"],["bench","14주 · 출처 B 기록"],["compare","15주 · 같은 사건 대조"],["gap","16주 · 사실과 미확인"],["handover","17주 · 인계 보완"]].map(([name,title])=>title+' · '+val(name));
 }
 </script><script src="https://hongyul67-cpu.github.io/links/answer-submit.js" defer></script>
+<script type="application/json" id="automation-data">[{"w": 13, "m": 5, "name": "시운전 관찰 계획표", "topic": "비교할 사건 하나 정하기", "ref": "시운전 준비 N · 교사가 지정한 위치에서 관찰만 합니다. 종이 자료 A·B는 가상 기록입니다.", "previous": "12주 마지막 사건에서 직접 본 출력과 확인할 입력을 나눴던 기준을 사용합니다.", "example": "관찰 항목을 한 사건으로 좁히기", "method": "‘잘 움직였나’ 대신 ‘벨트 운전 출력이 처음 켜진 시각’을 정한다. 한 사람이 표시를 읽고 짝이 초 단위로 적는다.", "quiz": ["비교를 시작할 때 먼저 맞출 것은?", "0초의 기준 사건", "관찰자의 이름 길이", "두 기록의 시간축이 어디서 출발하는지 보세요."], "info": "구분|자료|기준;A|모형 자동 로그|기동 표시 1을 0초로 함;B|가상 실습대 판독 카드|기동 표시 켜짐을 0초로 함;C|지도 실습·교사 시범|직접 본 경우에만 별도 기록;역할|표시 관찰자 / 시각 기록자|같은 사건의 표시와 시각을 짝지음", "use": "5~7번 → 1번 「13주 · 역할과 기준」. 가상 계획과 실제 관찰란을 나눠 보관합니다."}, {"w": 14, "m": 5, "name": "출처를 구분한 시운전 기록", "topic": "관찰한 출처 적기", "ref": "시운전 기록 P · A는 자동 로그, B는 가상 판독 카드. 실제 관찰 C를 했다면 출처와 장치명을 따로 씁니다.", "previous": "13주의 관찰자·기록자와 기동 표시 0초 기준을 확인합니다.", "example": "같은 사건을 두 줄로 적기", "method": "상자 도착 때 자료 A는 7초, 자료 B는 8초라면 ‘A 도착 7초 / B 도착 8초’로 쓴다. 관찰 시각을 평균으로 바꾸지 않는다.", "quiz": ["6초의 A와 B는 같은 사건인가요?", "서로 다른 사건", "둘 다 복귀 시작", "시간이 같아도 행 제목을 보세요."], "info": "사건|A 모형|B 판독 카드;기동|0초 기동 1|0초 기동 켜짐;전진 시작|2초 전진 출력 1|3초 전진 표시 켜짐;복귀 시작|4초 복귀 출력 1|6초 복귀 표시 켜짐;복귀 끝|6초 구동 출력 모두 0|8초 구동 출력 모두 꺼짐", "use": "5·6번 → 2번 「출처 A 기록」과 3번 「출처 B 기록」에 구분해 옮깁니다."}, {"w": 15, "m": 5, "name": "시운전 차이 대조표", "topic": "같은 단계끼리 나란히 놓기", "ref": "사건 대조 Q · 기동이 기준입니다. 시각 차이는 B−A로 구합니다.", "previous": "14주 출처별로 적은 두 시작 시각을 비교표의 같은 사건에 배치합니다.", "example": "시간 차이의 부호 읽기", "method": "비교 표시 A가 7초, B가 9초라면 9−7=+2초다. 양수이므로 같은 사건이 B 기록에 늦게 나온다.", "quiz": ["B−A가 양수이면 어느 기록의 시각이 더 늦나요?", "B", "A", "시각이 큰 쪽을 생각하세요."], "info": "사건|A 모형 로그|B 가상 판독;기동 표시|0초|0초;전진 출력 켜짐|2초|3초;복귀 출력 켜짐|4초|6초;구동 출력 꺼짐|6초|8초", "use": "5·6·7번 → 4번 「15주 · 같은 사건 대조」. 계산식과 비교한 출력 이름을 함께 보관합니다."}, {"w": 16, "m": 5, "name": "개인 시운전 후 점검표", "topic": "못 본 값과 0 구분하기", "ref": "판독 메모 R · ‘가림’은 표시를 읽지 못한 상태입니다. 수치가 없는 칸은 미확인으로 둡니다.", "previous": "15주에 구한 복귀 출력의 시작 차이와 관찰 출처를 적습니다.", "example": "표시가 보이지 않는 예", "method": "램프 세 개 중 두 개가 꺼졌고 하나가 가려졌다. 확인한 0은 둘, 미확인은 하나로 나눈다. 가림을 0으로 채우지 않는다.", "quiz": ["표시가 가려진 칸에 남길 기록은?", "미확인", "0으로 확정", "꺼짐을 직접 보았는지 먼저 확인하세요."], "info": "출처|시각|복귀 출력|전진 끝 표시;A 모형|4초|1|1;B 가상 판독|6초|켜짐|가림;B 가상 판독|8초|꺼짐|기록 없음;공통 사례 RB-20|교체 전|롤러 흔들림 0.8 mm|관리 기준 0.3 mm 이하", "use": "5~7번 → 5번 「16주 · 사실과 미확인」. RB-20 측정값은 별도 기록으로 구별합니다."}, {"w": 17, "m": 5, "name": "보완한 시운전 인계 기록", "topic": "짝에게 인계하기", "ref": "최종 자료 S · A와 B의 기준은 기동 표시가 켜진 0초입니다. 아래 RB-20은 별도 교체 사례입니다.", "previous": "16주에 따로 둔 미확인 입력과 15주의 두 시각 차이를 가져옵니다.", "example": "다음 사람이 재현할 수 있게 쓰기", "method": "‘표시가 늦다’를 ‘같은 기준에서 A 8초, B 9초로 B가 1초 늦다. 가린 입력은 원기록으로 재확인한다’로 고친다.", "quiz": ["기준 0.3 mm 이하에 0.3 mm가 포함되나요?", "포함된다", "포함되지 않는다", "이하와 미만의 차이를 읽으세요."], "info": "사건|A 모형 로그|B 가상 판독;전진 시작|2초 도착 입력 1|3초 전진 켜짐;복귀 시작|4초 전진 끝 1|6초 복귀 켜짐·전진 끝 가림;복귀 끝|6초 구동 출력 모두 0|8초 구동 출력 꺼짐;RB-20 롤러 흔들림|교체 전 0.8 mm|교체 후 0.1 mm · 기준 0.3 mm 이하", "use": "7번 → 6번 「17주 · 인계 보완」. 1~5번 출처·시각·차이·미확인 근거와 함께 한 파일로 제출합니다."}]</script><script>
+(() => {
+  const rows = JSON.parse(document.getElementById('automation-data').textContent);
+  const byId = id => document.getElementById(id);
+  const selected = Number(new URLSearchParams(location.search).get('w'));
+  const current = rows.find(row => row.w === selected) || rows[0];
+  const practice = byId('practice');
+  const learner = byId('aw-chooser');
+  const extraDeck = byId('aw-deck');
+  let index = rows.indexOf(current);
+  function make(tag, text) {
+    const item = document.createElement(tag);
+    item.textContent = text;
+    return item;
+  }
+  function chooseWeek(row) {
+    const u = new URL(location.href);
+    u.searchParams.set('w', row.w);
+    u.hash = 'slides';
+    return u.href;
+  }
+  function show(row) {
+    const table = document.createElement('table');
+    row.info.split(';').forEach((part, i) => {
+      const tr = table.insertRow();
+      for (const t of part.split('|')) tr.append(make(i ? 'td' : 'th', t));
+    });
+    byId('aw-ref').replaceChildren(table);
+    byId('aw-info').textContent = row.ref;
+    byId('aw-topic').textContent = row.w + '주 · ' + row.name;
+    byId('aw-method').textContent = row.example + ' · ' + row.method;
+    byId('aw-question').textContent = row.quiz[0];
+    byId('aw-use').textContent = '유인물 ' + row.use.replace('→','→ 파일 과제');
+    byId('aw-handout').href = 'handout/w' + String(row.w).padStart(2, '0') + '.html';
+    byId('aw-handout').textContent = row.w + '주 유인물';
+    byId('aw-plus').href = 'handout/m' + row.m + '-plus.html';
+    const answers = byId('aw-choices');
+    answers.replaceChildren();
+    const history = row.attempt;
+    byId('aw-feedback').textContent = history || '';
+    for (const n of row.w % 2 ? [2,1] : [1,2]) {
+      const button = make('button', row.quiz[n]);
+      button.type = 'button';
+      button.disabled = Boolean(history);
+      button.onclick = () => {
+        row.attempt = n === 1 ? '맞았습니다. ' + row.quiz[3] : '다시 살펴보세요. ' + row.quiz[3] + ' 자료와 대조할 답 · ' + row.quiz[1];
+        byId('aw-feedback').textContent = row.attempt;
+        for (const choice of answers.children) choice.disabled = true;
+      };
+      answers.append(button);
+    }
+    if (extraDeck) {
+      byId('aw-heading').textContent = row.w + '주 · ' + row.topic;
+      byId('aw-text').textContent = row.previous + ' ' + row.explanation;
+      byId('aw-ask').textContent = row.ask;
+      byId('aw-place').textContent = (index + 1) + ' / ' + rows.length;
+      byId('aw-back').disabled = index === 0;
+      byId('aw-next').disabled = index === rows.length - 1;
+      byId('aw-sheet').href = byId('aw-handout').href;
+      byId('aw-sheet').textContent = row.w + '주 학습지 · ' + row.name;
+    }
+  }
+  for (const row of rows) {
+    const a = make('a', row.w + '주');
+    a.href = chooseWeek(row);
+    a.onclick = event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const selectedUrl = new URL(a.href);
+      history.replaceState(null, '', selectedUrl);
+      index = rows.indexOf(row);
+      if (!extraDeck) {
+        const source = byId('heading');
+        const direction = parseInt(source.textContent, 10) > row.w ? 'prev' : 'next';
+        for (let i=0; i<10 && !source.textContent.startsWith(row.w+'주') && !byId(direction).disabled; i++) byId(direction).click();
+      }
+      show(row);
+      byId('slides').scrollIntoView();
+    };
+    learner.append(a);
+  }
+  if (extraDeck) {
+    byId('aw-next').onclick = () => {index++;show(rows[index]);};
+    byId('aw-back').onclick = () => {index--;show(rows[index]);};
+  } else {
+    const sync = () => {
+      const week = parseInt(byId('heading').textContent, 10);
+      const row = rows.find(x => x.w === week);
+      if (row) show(row);
+    };
+    byId('prev').addEventListener('click', sync);
+    byId('next').addEventListener('click', sync);
+    const anchor = make('a','주차별 자료·연습 열기');
+    anchor.href = '#practice';
+    anchor.className = 'aw-screen';
+    byId('worksheet').prepend(anchor);
+  }
+  show(current);
+  if (location.hash === '#practice') requestAnimationFrame(()=>practice.scrollIntoView());
+})();
+
+</script>
 <script src="https://hongyul67-cpu.github.io/links/lesson-nav.js" defer></script></body></html>

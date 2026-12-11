@@ -4,10 +4,14 @@
 @page{size:A4 portrait;margin:13mm}@media print{body{background:white;font-size:10.5pt;color:black}main{max-width:none;padding:0}main>:not(#worksheet),#worksheet button{display:none}#worksheet{padding:0;margin:0;border:0}#worksheet td{height:7mm}.blank{min-height:9mm}#worksheet .log th,#worksheet .log td{padding:2px}.note{font-size:10pt}}
 .write{border-bottom:1px solid #829da2;min-height:3.5em}.wide{width:64%}.chain{padding:11px;border:1px solid #93b6b8;line-height:1.9}.mark{font-weight:bold;color:#13505a}#worksheet td{height:2em}
 @media print{#worksheet td{height:7.7mm}.write{min-height:13mm}.wide{height:15mm!important}}[hidden]{display:none!important}@media print{#worksheet .write{min-height:28mm;line-height:1.5}#worksheet td{height:9mm}#worksheet th,#worksheet td{font-size:10pt;padding:1.2mm 2mm}#worksheet p{margin:2.1mm 0}}
+</style><style id="aw-styles">
+.aw-unit{background:#fff;color:#142d38;font:16px/1.55 "Malgun Gothic",sans-serif;margin:16px auto;padding:clamp(14px,3vw,25px);border:1px solid #bacfd8;border-radius:12px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;scroll-margin-top:12px}
+.aw-unit .aw-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.aw-unit a,.aw-unit button,.aw-screen{font:inherit;display:inline-block;font-weight:bold;text-decoration:underline;cursor:pointer;min-width:0;color:#074b6a;background:#eaf3f9;padding:6px 10px;border:1px solid #95baca;border-radius:7px;white-space:normal;max-width:100%}.aw-unit h2,.aw-unit h3,.aw-unit p{color:#132e3b;text-align:left;margin:8px 0}.aw-unit button:disabled{opacity:.72;cursor:default}.aw-unit table{border-collapse:collapse;width:100%;font-size:15px;table-layout:auto;min-width:0;color:#102b3c}.aw-unit td,.aw-unit th{color:#102b3c;padding:6px;background:white;white-space:normal;overflow-wrap:anywhere;text-align:left;border:1px solid #abc0c9}.aw-unit th{background:#eaf2f6}.aw-unit output{display:block;margin:10px 0;color:#164e46}.aw-unit .aw-ref{overflow-x:auto}.aw-unit summary{color:#194862;font-weight:700;cursor:pointer}
+@media print{.aw-unit,.aw-screen{display:none!important}}
 </style></head>
 <body><main><header><p>자동화설비 실기 PLC 5~7차시 · 7~9주</p><h1>공정순서도에서 전환 조건 찾기</h1><p>가상 이송 장치의 순서도를 읽고, 각 단계의 출력과 다음 단계로 넘어갈 때 기다리는 입력을 연결하세요.</p><nav aria-label="자료 이동"><a href="#slides">설명 슬라이드</a><a href="#worksheet">인쇄 학습지</a><a href="#assignment">파일 과제</a></nav><p class="note"><a href="index.html">과목 홈</a> · <a href="detective.html">멈춘 공정 탐정</a></p></header>
 <section id="slides"><h2>설명 슬라이드</h2><div class="slide" aria-live="polite"><h3 id="heading"></h3><p id="bodyText"></p><p id="ask"></p></div><nav aria-label="슬라이드 이동"><button type="button" id="prev">이전 슬라이드</button><span id="position"></span><button type="button" id="next">다음 슬라이드</button></nav></section>
-<section id="worksheet"><h2>공정순서도에서 전환 조건 찾기 학습지</h2><p>자동화설비 실기 PLC 5~7차시 · 7~9주　반 ______　번호 ______　이름 __________</p><p>7주 · 상자를 옮겨 밀어낸 뒤 밀판을 원위치로 돌리는 가상 공정입니다. 아래 칸에 이송·밀어내기·복귀 단계와 출력을 순서대로 적으세요.</p><table><tr><th>순서도</th><th>1단계 →</th><th>2단계 →</th><th>3단계 → 종료</th></tr><tr><th>단계 이름</th><td></td><td></td><td></td></tr><tr><th>구동 출력</th><td></td><td></td><td></td></tr><tr><th>다음 입력</th><td></td><td></td><td></td></tr></table><p>8주 · 화면에서 각 입력이 처음 전환을 일으키는 시각을 찾아 화살표에 적으세요.</p><table><tr><th>시각</th><th>출력</th><th>도착 입력</th><th>전진 끝</th><th>복귀 끝</th></tr><tr><td>0</td><td>벨트 운전</td><td>0</td><td>0</td><td>1</td></tr><tr><td>1</td><td>밀판 전진</td><td>1</td><td>0</td><td>0</td></tr><tr><td>2</td><td>밀판 전진</td><td>1</td><td>0</td><td>0</td></tr><tr><td>3</td><td>밀판 전진</td><td>1</td><td>0</td><td>0</td></tr><tr><td>4</td><td>밀판 복귀</td><td>1</td><td>1</td><td>0</td></tr><tr><td>5</td><td>밀판 복귀</td><td>0</td><td>0</td><td>0</td></tr><tr><td>6</td><td>작업 종료</td><td>0</td><td>0</td><td>1</td></tr></table><p class="write">9주 · 전진 끝 입력이 늦어진 동안 유지된 단계·출력 및 시각</p><p class="write">감지 후 새로 시작한 단계·출력과 전환 근거</p><p class="write">같은 공정을 한 번 더 관찰하세요. 3초에 전진 끝이 1로 바뀌었다면 원래 기록과 무엇이 달라질까요?</p><button id="print" type="button">빈 학습지 A4 인쇄</button></section>
+<section id="practice" class="aw-unit"><div id="aw-chooser" class="aw-row"></div><h2 id="aw-topic"></h2><p id="aw-info"></p><div id="aw-ref" class="aw-ref"></div><p id="aw-method"></p><h3 id="aw-question"></h3><div class="aw-row" id="aw-choices"></div><output id="aw-feedback" aria-live="polite"></output><p id="aw-use"></p><div class="aw-row"><a id="aw-handout"></a><a id="aw-plus">쉬운 단계와 심화 보충지</a><a href="#assignment">파일 과제</a></div></section><section id="worksheet"><h2>공정순서도에서 전환 조건 찾기 학습지</h2><p>자동화설비 실기 PLC 5~7차시 · 7~9주　반 ______　번호 ______　이름 __________</p><p>7주 · 상자를 옮겨 밀어낸 뒤 밀판을 원위치로 돌리는 가상 공정입니다. 아래 칸에 이송·밀어내기·복귀 단계와 출력을 순서대로 적으세요.</p><table><tr><th>순서도</th><th>1단계 →</th><th>2단계 →</th><th>3단계 → 종료</th></tr><tr><th>단계 이름</th><td></td><td></td><td></td></tr><tr><th>구동 출력</th><td></td><td></td><td></td></tr><tr><th>다음 입력</th><td></td><td></td><td></td></tr></table><p>8주 · 화면에서 각 입력이 처음 전환을 일으키는 시각을 찾아 화살표에 적으세요.</p><table><tr><th>시각</th><th>출력</th><th>도착 입력</th><th>전진 끝</th><th>복귀 끝</th></tr><tr><td>0</td><td>벨트 운전</td><td>0</td><td>0</td><td>1</td></tr><tr><td>1</td><td>밀판 전진</td><td>1</td><td>0</td><td>0</td></tr><tr><td>2</td><td>밀판 전진</td><td>1</td><td>0</td><td>0</td></tr><tr><td>3</td><td>밀판 전진</td><td>1</td><td>0</td><td>0</td></tr><tr><td>4</td><td>밀판 복귀</td><td>1</td><td>1</td><td>0</td></tr><tr><td>5</td><td>밀판 복귀</td><td>0</td><td>0</td><td>0</td></tr><tr><td>6</td><td>작업 종료</td><td>0</td><td>0</td><td>1</td></tr></table><p class="write">9주 · 전진 끝 입력이 늦어진 동안 유지된 단계·출력 및 시각</p><p class="write">감지 후 새로 시작한 단계·출력과 전환 근거</p><p class="write">같은 공정을 한 번 더 관찰하세요. 3초에 전진 끝이 1로 바뀌었다면 원래 기록과 무엇이 달라질까요?</p><button id="print" type="button">빈 학습지 A4 인쇄</button></section>
 <section id="assignment"><h2>파일 과제 · 공정순서도에서 전환 조건 찾기</h2><form id="form"><fieldset><legend>제출자</legend><div class="row"><label>반<input name="cls" required maxlength="30"></label><label>번호<input name="num" required maxlength="15"></label><label>이름<input name="student" required maxlength="30"></label></div></fieldset>
 <div id="model"><h3>모형 관찰 기록</h3><p>관찰은 기동 직후부터 시작합니다. 1은 감지, 0은 미감지입니다. t=0의 복귀 끝 입력도 읽어 보고, 각 단계가 기다리는 입력을 따로 찾으세요. 마지막 행에서 구동 출력은 모두 꺼집니다.</p><p class="chain" aria-label="공정순서도">기동 → <b>1단계</b> → (조건 ①) → <b>2단계</b> → (조건 ②) → <b>3단계</b> → (조건 ③) → 종료</p><div id="liveLog" class="record" aria-live="polite"></div><nav aria-label="기록 이동"><button type="button" id="back">이전 시점</button><span id="step"></span><button type="button" id="forward">다음 시점</button></nav></div>
 <fieldset><legend>7~8주 · 출력과 전환 조건</legend><p>세 단계 각각의 동작, 구동 출력, 다음 단계(마지막은 종료)에 필요한 입력을 고르세요.</p><div><strong>1단계</strong><div class="row"><label>동작<select required name="stage1"><option value="">선택</option><option>밀어내기</option><option>복귀</option><option>이송</option></select></label><label>출력<select required name="out1"><option value="">선택</option><option>밀판 복귀</option><option>벨트 운전</option><option>밀판 전진</option></select></label><label>다음 입력<select required name="cond1"><option value="">선택</option><option>전진 끝</option><option>복귀 끝</option><option>도착 입력</option></select></label></div></div><div><strong>2단계</strong><div class="row"><label>동작<select required name="stage2"><option value="">선택</option><option>밀어내기</option><option>복귀</option><option>이송</option></select></label><label>출력<select required name="out2"><option value="">선택</option><option>밀판 복귀</option><option>벨트 운전</option><option>밀판 전진</option></select></label><label>다음 입력<select required name="cond2"><option value="">선택</option><option>전진 끝</option><option>복귀 끝</option><option>도착 입력</option></select></label></div></div><div><strong>3단계</strong><div class="row"><label>동작<select required name="stage3"><option value="">선택</option><option>밀어내기</option><option>복귀</option><option>이송</option></select></label><label>출력<select required name="out3"><option value="">선택</option><option>밀판 복귀</option><option>벨트 운전</option><option>밀판 전진</option></select></label><label>다음 입력<select required name="cond3"><option value="">선택</option><option>전진 끝</option><option>복귀 끝</option><option>도착 입력</option></select></label></div></div></fieldset><fieldset><legend>관찰 결과와 근거</legend><label>9주 · 전진 끝 입력이 늦어진 동안 유지된 단계와 출력, 그때의 시각과 입력값<textarea required maxlength="600" name="wait"></textarea></label>
@@ -61,4 +65,106 @@ function collect(){
   return answers;
 }
 </script><script src="https://hongyul67-cpu.github.io/links/answer-submit.js" defer></script>
+<script type="application/json" id="automation-data">[{"w": 7, "m": 3, "name": "단계별 출력 순서도", "topic": "순서도에 단계를 놓기", "ref": "가상 이송대 G · 상자를 옮겨 밀어낸 뒤 밀판을 되돌림. 카드는 섞인 순서입니다.", "previous": "6주 도면에서 지시선의 끝을 따라갔듯이 단계 사이 화살표를 따라갑니다.", "example": "분류대의 회전과 정지", "method": "‘회전하라’는 장치에 보내는 출력, ‘목표 각도에 닿음’은 돌아오는 입력이다. 동작 칸에는 회전 명령을 놓는다.", "quiz": ["‘밀판이 끝에 닿았다’는 어느 쪽인가요?", "입력", "출력", "명령인지 관찰인지 구별하세요."], "info": "카드|구동 명령|동작 중 확인할 위치;가|밀판 복귀|출발 위치;나|벨트 운전|상자가 올 검사대;다|밀판 전진|밀판의 앞쪽 끝", "use": "5~7번 → 1~3번 「단계 · 구동 출력」 초안. 9주까지 보관합니다."}, {"w": 8, "m": 3, "name": "단계 전환 조건표", "topic": "화살표 위의 전환 조건", "ref": "전환 기록 H · 도착, 전진 끝, 복귀 끝 순서. 1은 감지, 0은 미감지. 전환 직후 출력입니다.", "previous": "7주에 정한 벨트 운전 → 밀판 전진 → 밀판 복귀 순서를 사용합니다.", "example": "검사 완료 신호", "method": "검사 중 완료 입력이 0이면 검사에 머문다. 1이 되면 ‘검사 → 배출’ 화살표 위에 ‘검사 완료=1’을 적는다.", "quiz": ["처음부터 1인 복귀 끝을 보고 첫 단계에서 종료할까요?", "현재 단계 조건을 먼저 본다", "무조건 종료한다", "현재 출력과 짝인 입력인지 보세요."], "info": "시각|출력 상태|도착|전진 끝|복귀 끝;0초|벨트 운전|0|0|1;1초|밀판 전진|1|0|0;3초|밀판 전진|1|0|0;4초|밀판 복귀|1|1|0;6초|종료|0|0|1", "use": "5~7번 → 1~3번 「다음 입력」. 7주의 구동 출력과 한 줄씩 짝짓습니다."}, {"w": 9, "m": 3, "name": "출력·다음 입력 대응표", "topic": "늦어진 입력 추적하기", "ref": "지연 기록 J · 입력은 1일 때 감지. 직전 단계의 완료가 확인되면 새 단계로 옮깁니다.", "previous": "8주 표에서 밀판 전진을 끝내는 조건을 찾아 가져옵니다.", "example": "도착이 한 번 늦은 이송대", "method": "이송 중 6초에 도착 입력 0이면 벨트 운전 단계에 머문다. 7초에 도착 1이면 전진 단계가 시작된다.", "quiz": ["전진 끝이 0이고 전진 중이면 어떤 단계에 있나요?", "전진 단계 유지", "이미 복귀 시작", "전환을 일으키는 입력과 출력의 열을 나눠 보세요."], "info": "시각|구동 출력|도착|전진 끝|복귀 끝;1초|밀판 전진|1|0|0;2초|밀판 전진|1|0|0;3초|밀판 전진|1|0|0;4초|밀판 복귀|1|1|0;5초|밀판 복귀|0|0|0", "use": "5~7번 → 4번 「9주 · 전진 끝 입력이 늦어진 동안」과 5번 「전진 끝 감지 전후」. 1~3단계와 함께 제출합니다."}]</script><script>
+(() => {
+  const rows = JSON.parse(document.getElementById('automation-data').textContent);
+  const byId = id => document.getElementById(id);
+  const selected = Number(new URLSearchParams(location.search).get('w'));
+  const current = rows.find(row => row.w === selected) || rows[0];
+  const practice = byId('practice');
+  const learner = byId('aw-chooser');
+  const extraDeck = byId('aw-deck');
+  let index = rows.indexOf(current);
+  function make(tag, text) {
+    const item = document.createElement(tag);
+    item.textContent = text;
+    return item;
+  }
+  function chooseWeek(row) {
+    const u = new URL(location.href);
+    u.searchParams.set('w', row.w);
+    u.hash = 'slides';
+    return u.href;
+  }
+  function show(row) {
+    const table = document.createElement('table');
+    row.info.split(';').forEach((part, i) => {
+      const tr = table.insertRow();
+      for (const t of part.split('|')) tr.append(make(i ? 'td' : 'th', t));
+    });
+    byId('aw-ref').replaceChildren(table);
+    byId('aw-info').textContent = row.ref;
+    byId('aw-topic').textContent = row.w + '주 · ' + row.name;
+    byId('aw-method').textContent = row.example + ' · ' + row.method;
+    byId('aw-question').textContent = row.quiz[0];
+    byId('aw-use').textContent = '유인물 ' + row.use.replace('→','→ 파일 과제');
+    byId('aw-handout').href = 'handout/w' + String(row.w).padStart(2, '0') + '.html';
+    byId('aw-handout').textContent = row.w + '주 유인물';
+    byId('aw-plus').href = 'handout/m' + row.m + '-plus.html';
+    const answers = byId('aw-choices');
+    answers.replaceChildren();
+    const history = row.attempt;
+    byId('aw-feedback').textContent = history || '';
+    for (const n of row.w % 2 ? [2,1] : [1,2]) {
+      const button = make('button', row.quiz[n]);
+      button.type = 'button';
+      button.disabled = Boolean(history);
+      button.onclick = () => {
+        row.attempt = n === 1 ? '맞았습니다. ' + row.quiz[3] : '다시 살펴보세요. ' + row.quiz[3] + ' 자료와 대조할 답 · ' + row.quiz[1];
+        byId('aw-feedback').textContent = row.attempt;
+        for (const choice of answers.children) choice.disabled = true;
+      };
+      answers.append(button);
+    }
+    if (extraDeck) {
+      byId('aw-heading').textContent = row.w + '주 · ' + row.topic;
+      byId('aw-text').textContent = row.previous + ' ' + row.explanation;
+      byId('aw-ask').textContent = row.ask;
+      byId('aw-place').textContent = (index + 1) + ' / ' + rows.length;
+      byId('aw-back').disabled = index === 0;
+      byId('aw-next').disabled = index === rows.length - 1;
+      byId('aw-sheet').href = byId('aw-handout').href;
+      byId('aw-sheet').textContent = row.w + '주 학습지 · ' + row.name;
+    }
+  }
+  for (const row of rows) {
+    const a = make('a', row.w + '주');
+    a.href = chooseWeek(row);
+    a.onclick = event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const selectedUrl = new URL(a.href);
+      history.replaceState(null, '', selectedUrl);
+      index = rows.indexOf(row);
+      if (!extraDeck) {
+        const source = byId('heading');
+        const direction = parseInt(source.textContent, 10) > row.w ? 'prev' : 'next';
+        for (let i=0; i<10 && !source.textContent.startsWith(row.w+'주') && !byId(direction).disabled; i++) byId(direction).click();
+      }
+      show(row);
+      byId('slides').scrollIntoView();
+    };
+    learner.append(a);
+  }
+  if (extraDeck) {
+    byId('aw-next').onclick = () => {index++;show(rows[index]);};
+    byId('aw-back').onclick = () => {index--;show(rows[index]);};
+  } else {
+    const sync = () => {
+      const week = parseInt(byId('heading').textContent, 10);
+      const row = rows.find(x => x.w === week);
+      if (row) show(row);
+    };
+    byId('prev').addEventListener('click', sync);
+    byId('next').addEventListener('click', sync);
+    const anchor = make('a','주차별 자료·연습 열기');
+    anchor.href = '#practice';
+    anchor.className = 'aw-screen';
+    byId('worksheet').prepend(anchor);
+  }
+  show(current);
+  if (location.hash === '#practice') requestAnimationFrame(()=>practice.scrollIntoView());
+})();
+
+</script>
 <script src="https://hongyul67-cpu.github.io/links/lesson-nav.js" defer></script></body></html>

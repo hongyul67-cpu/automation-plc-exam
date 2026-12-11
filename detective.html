@@ -20,12 +20,17 @@ input,textarea{font:inherit;color:inherit;border:1px solid #8aa5a3;border-radius
 textarea{display:block;width:100%;margin:.35rem 0 1rem;resize:vertical}
 .identity{display:flex;flex-wrap:wrap;gap:.8rem;margin-bottom:1rem}.identity label{display:grid;gap:.25rem}
 .identity input{width:9rem;max-width:100%}
+</style><style id="aw-styles">
+.aw-unit{background:#fff;color:#142d38;font:16px/1.55 "Malgun Gothic",sans-serif;margin:16px auto;padding:clamp(14px,3vw,25px);border:1px solid #bacfd8;border-radius:12px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;scroll-margin-top:12px}
+.aw-unit .aw-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.aw-unit a,.aw-unit button,.aw-screen{font:inherit;display:inline-block;font-weight:bold;text-decoration:underline;cursor:pointer;min-width:0;color:#074b6a;background:#eaf3f9;padding:6px 10px;border:1px solid #95baca;border-radius:7px;white-space:normal;max-width:100%}.aw-unit h2,.aw-unit h3,.aw-unit p{color:#132e3b;text-align:left;margin:8px 0}.aw-unit button:disabled{opacity:.72;cursor:default}.aw-unit table{border-collapse:collapse;width:100%;font-size:15px;table-layout:auto;min-width:0;color:#102b3c}.aw-unit td,.aw-unit th{color:#102b3c;padding:6px;background:white;white-space:normal;overflow-wrap:anywhere;text-align:left;border:1px solid #abc0c9}.aw-unit th{background:#eaf2f6}.aw-unit output{display:block;margin:10px 0;color:#164e46}.aw-unit .aw-ref{overflow-x:auto}.aw-unit summary{color:#194862;font-weight:700;cursor:pointer}
+@media print{.aw-unit,.aw-screen{display:none!important}}
 </style>
 <main>
   <nav aria-label="수업 자료"><a href="./">PLC 실기 홈</a><a href="index.html?slides=compare">출력·입력 비교 슬라이드</a></nav>
   <h1>멈춘 공정 탐정</h1>
   <p>가상 설비의 출력 기록을 읽고 다음 단계로 넘어갈 때 확인할 입력을 고르세요. 세 사건을 조사한 뒤 판단 근거를 적고 답안 파일을 선생님께 제출하세요.</p>
-  <label>실습 과제 <select id="problem"></select></label>
+  <section id="slides" class="aw-unit"><h2>설명 슬라이드</h2><div id="aw-deck" class="slide" aria-live="polite"><h3 id="aw-heading"></h3><p id="aw-text"></p><p id="aw-ask"></p></div><div class="aw-row"><button type="button" id="aw-back">이전 장</button><span id="aw-place"></span><button type="button" id="aw-next">다음 장</button><a href="#practice">이번 주 연습</a></div></section>
+<section id="worksheet" class="aw-unit"><h2>인쇄 학습지</h2><a id="aw-sheet"></a></section><section id="practice" class="aw-unit"><div id="aw-chooser" class="aw-row"></div><h2 id="aw-topic"></h2><p id="aw-info"></p><div id="aw-ref" class="aw-ref"></div><p id="aw-method"></p><h3 id="aw-question"></h3><div class="aw-row" id="aw-choices"></div><output id="aw-feedback" aria-live="polite"></output><p id="aw-use"></p><div class="aw-row"><a id="aw-handout"></a><a id="aw-plus">쉬운 단계와 심화 보충지</a><a href="#assignment">파일 과제</a><a href="index.html?slides=compare">기존 비교 슬라이드</a><a href="index.html?post=1">실습 후 점검 학습지</a></div></section><div class="aw-screen" id="assignment">파일 과제 · 아래에서 세 사건을 조사한 뒤 각각 「나의 설명」을 적으세요.</div><label>실습 과제 <select id="problem"></select></label>
   <section aria-labelledby="scene">
     <div class="cases" id="progress"></div>
     <h2 id="scene" tabindex="-1"></h2>
@@ -194,3 +199,106 @@ start();
 </script>
 <script src="https://hongyul67-cpu.github.io/links/answer-submit.js" defer></script>
 </html>
+<script type="application/json" id="automation-data">[{"w": 10, "m": 4, "name": "탐정 사건 첫 판단 메모", "topic": "마지막 명령 뒤에 무엇을 확인할까", "ref": "탐정 기록 K · 실습 과제 1의 공급 실린더 모형. 아래는 수업용 정지 화면과 별도 포장 라인 기록입니다.", "previous": "9주에 비교한 전진 출력과 전진 끝 입력의 차이를 떠올리세요.", "example": "회전대의 첫 판단", "method": "회전 명령이 켜졌어도 끝 위치는 모른다. 먼저 ‘목표 위치 입력을 기다릴 것’이라고 쓰고 확인할 표시 이름을 남긴다.", "quiz": ["공급 전진 명령만 확인했다면 어떤 상태인가요?", "전진 끝은 추가 확인", "이미 전진 끝에 도착", "출력은 위치를 직접 알려 주는 값이 아닙니다."], "info": "구분|명령 또는 기록|완료 신호 자료;공급 전진|SOL1 켜짐|후진 끝 LS1 / 전진 끝 LS2;가공 하강|SOL3 켜짐|상승 끝 LS3 / 하강 끝 LS4;포장 라인 T-5|Q 켜짐|검사대 도착 S2;현장 메모|3월 8일 09:42 A12|상자가 3번 롤러 위에 비스듬히 멈춤", "use": "5~7번 → 사건 1 「나의 설명」의 첫 판단. 실제 게임에서 처음 고른 입력을 따로 적어 12주까지 보관합니다.", "explanation": "마지막 명령은 실린더가 움직이도록 내린 요구입니다. 공급 장치에서 출발 쪽과 전진 끝의 신호를 나누고, 감지 여부를 보기 전에 첫 판단을 남기세요.", "ask": "SOL1이 켜질 때 어느 끝 위치를 확인해야 할까요?"}, {"w": 11, "m": 4, "name": "정지 시점 신호 기록표", "topic": "같은 시각의 두 신호를 짝짓기", "ref": "관찰 L · 가공 하강 끝은 LS4. T-5 도착은 S2이며 Q 시작 5초 뒤에도 0이면 도착 지연 A12입니다.", "previous": "10주 첫 판단에서 완료 여부를 확인하려고 고른 입력의 이름을 가져옵니다.", "example": "같은 시각끼리 읽기", "method": "1초에는 출력 P=1, 완료 X=0이다. 2초의 X=1을 1초의 출력 옆에 옮겨 쓰면 실제보다 일찍 끝났다고 읽는다.", "quiz": ["가공 모형 2초의 완료 입력은?", "LS4=0", "LS4=1", "수치보다 먼저 시각과 장치를 맞추세요."], "info": "장치|시각|관찰한 명령|관찰한 입력;가공 모형|2초|SOL3=1|LS4=0;가공 모형|3초|SOL3=1|LS4=1;T-5|3초|Q=1|S2=0;T-5|5초 직전|Q=1|S2=0;T-5|5초 판정|알람 기록 A12|S2=0", "use": "5~7번 → 사건 2 「나의 설명」의 전후 비교. 과제의 실제 가공 화면에서 표시를 다시 읽고 기록하세요.", "explanation": "가공 하강을 명령한 뒤 LS4가 언제 켜졌는지 같은 행의 두 신호로 읽습니다. T-5는 별도 설비로 도착 지연의 판정 시점이 다릅니다.", "ask": "두 장치의 3초 기록을 하나로 묶어도 될까요?"}, {"w": 12, "m": 4, "name": "탐정 판단·수정 설명 파일", "topic": "첫 판단과 관찰이 다르면 근거로 고치기", "ref": "사건 M · 수업용 송출 실린더는 SOL4를 끄면 후진 요청. 후진 끝 LS5, 전진 끝 LS6입니다.", "previous": "11주에 찾은 시각·장치·출력·입력 네 칸을 새 사건에도 적용합니다.", "example": "별도 장치의 짝 주장 검토", "method": "가공 모형의 SOL3=1만 보고 ‘하강 완료’라 썼다. 관찰한 LS4=0을 근거로 ‘하강 완료를 기다리는 중’으로 고친다.", "quiz": ["송출 후진 끝에 해당하는 입력은?", "LS5", "LS6", "끝 위치가 전진 쪽인지 후진 쪽인지 읽으세요."], "info": "장면|SOL4|LS5|LS6;가 · 전진 끝|1|0|1;나 · 후진 명령 직후|0|0|0;다 · 후진 끝 감지|0|1|0;별도 T-5 기록|Q 켜짐 후 5초 경과|S2 미감지|A12 기록", "use": "5~7번 → 사건 3 「나의 설명」. 실제 탐정 사건 1~3의 첫 선택과 전후 입력을 모두 확인해 제출합니다.", "explanation": "송출 장치에서 후진 명령 직후와 후진 끝을 구분하세요. 출력이 그대로여도 위치 입력이 달라지면 판단을 고칠 수 있습니다.", "ask": "처음 골랐던 입력과 실제 확인한 입력이 어떻게 다른가요?"}]</script><script>
+(() => {
+  const rows = JSON.parse(document.getElementById('automation-data').textContent);
+  const byId = id => document.getElementById(id);
+  const selected = Number(new URLSearchParams(location.search).get('w'));
+  const current = rows.find(row => row.w === selected) || rows[0];
+  const practice = byId('practice');
+  const learner = byId('aw-chooser');
+  const extraDeck = byId('aw-deck');
+  let index = rows.indexOf(current);
+  function make(tag, text) {
+    const item = document.createElement(tag);
+    item.textContent = text;
+    return item;
+  }
+  function chooseWeek(row) {
+    const u = new URL(location.href);
+    u.searchParams.set('w', row.w);
+    u.hash = 'slides';
+    return u.href;
+  }
+  function show(row) {
+    const table = document.createElement('table');
+    row.info.split(';').forEach((part, i) => {
+      const tr = table.insertRow();
+      for (const t of part.split('|')) tr.append(make(i ? 'td' : 'th', t));
+    });
+    byId('aw-ref').replaceChildren(table);
+    byId('aw-info').textContent = row.ref;
+    byId('aw-topic').textContent = row.w + '주 · ' + row.name;
+    byId('aw-method').textContent = row.example + ' · ' + row.method;
+    byId('aw-question').textContent = row.quiz[0];
+    byId('aw-use').textContent = '유인물 ' + row.use.replace('→','→ 파일 과제');
+    byId('aw-handout').href = 'handout/w' + String(row.w).padStart(2, '0') + '.html';
+    byId('aw-handout').textContent = row.w + '주 유인물';
+    byId('aw-plus').href = 'handout/m' + row.m + '-plus.html';
+    const answers = byId('aw-choices');
+    answers.replaceChildren();
+    const history = row.attempt;
+    byId('aw-feedback').textContent = history || '';
+    for (const n of row.w % 2 ? [2,1] : [1,2]) {
+      const button = make('button', row.quiz[n]);
+      button.type = 'button';
+      button.disabled = Boolean(history);
+      button.onclick = () => {
+        row.attempt = n === 1 ? '맞았습니다. ' + row.quiz[3] : '다시 살펴보세요. ' + row.quiz[3] + ' 자료와 대조할 답 · ' + row.quiz[1];
+        byId('aw-feedback').textContent = row.attempt;
+        for (const choice of answers.children) choice.disabled = true;
+      };
+      answers.append(button);
+    }
+    if (extraDeck) {
+      byId('aw-heading').textContent = row.w + '주 · ' + row.topic;
+      byId('aw-text').textContent = row.previous + ' ' + row.explanation;
+      byId('aw-ask').textContent = row.ask;
+      byId('aw-place').textContent = (index + 1) + ' / ' + rows.length;
+      byId('aw-back').disabled = index === 0;
+      byId('aw-next').disabled = index === rows.length - 1;
+      byId('aw-sheet').href = byId('aw-handout').href;
+      byId('aw-sheet').textContent = row.w + '주 학습지 · ' + row.name;
+    }
+  }
+  for (const row of rows) {
+    const a = make('a', row.w + '주');
+    a.href = chooseWeek(row);
+    a.onclick = event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const selectedUrl = new URL(a.href);
+      history.replaceState(null, '', selectedUrl);
+      index = rows.indexOf(row);
+      if (!extraDeck) {
+        const source = byId('heading');
+        const direction = parseInt(source.textContent, 10) > row.w ? 'prev' : 'next';
+        for (let i=0; i<10 && !source.textContent.startsWith(row.w+'주') && !byId(direction).disabled; i++) byId(direction).click();
+      }
+      show(row);
+      byId('slides').scrollIntoView();
+    };
+    learner.append(a);
+  }
+  if (extraDeck) {
+    byId('aw-next').onclick = () => {index++;show(rows[index]);};
+    byId('aw-back').onclick = () => {index--;show(rows[index]);};
+  } else {
+    const sync = () => {
+      const week = parseInt(byId('heading').textContent, 10);
+      const row = rows.find(x => x.w === week);
+      if (row) show(row);
+    };
+    byId('prev').addEventListener('click', sync);
+    byId('next').addEventListener('click', sync);
+    const anchor = make('a','주차별 자료·연습 열기');
+    anchor.href = '#practice';
+    anchor.className = 'aw-screen';
+    byId('worksheet').prepend(anchor);
+  }
+  show(current);
+  if (location.hash === '#practice') requestAnimationFrame(()=>practice.scrollIntoView());
+})();
+
+</script>
+<script src="https://hongyul67-cpu.github.io/links/lesson-nav.js" defer></script>
