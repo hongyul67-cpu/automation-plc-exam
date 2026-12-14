@@ -3223,7 +3223,9 @@ if(PROBLEMS.some(p=>p.id===postId)){
   showTab('sheet');
   $('postOnly').click();
 }
-if(new URLSearchParams(location.search).get('slides')==='compare') openBoardPro(true);
+const linked = new URLSearchParams(location.search);
+if (linked.has('bp-slide') || linked.has('bp-sheet')) openBoardPro();
+else if (linked.get('slides')==='compare') openBoardPro(true);
 
 })();
 </script><script src="https://hongyul67-cpu.github.io/links/lesson-nav.js" defer></script></body>
