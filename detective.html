@@ -209,6 +209,7 @@ start();
   const learner = byId('aw-chooser');
   const extraDeck = byId('aw-deck');
   let index = rows.indexOf(current);
+  let updateActivities;
   function make(tag, text) {
     const item = document.createElement(tag);
     item.textContent = text;
@@ -216,6 +217,8 @@ start();
   }
   function chooseWeek(row) {
     const u = new URL(location.href);
+    u.searchParams.delete('part');
+    u.searchParams.delete('activity');
     u.searchParams.set('w', row.w);
     u.hash = 'slides';
     return u.href;
@@ -260,6 +263,7 @@ start();
       byId('aw-sheet').href = byId('aw-handout').href;
       byId('aw-sheet').textContent = row.w + '주 학습지 · ' + row.name;
     }
+    if (updateActivities) updateActivities(row);
   }
   for (const row of rows) {
     const a = make('a', row.w + '주');
@@ -296,7 +300,73 @@ start();
     anchor.className = 'aw-screen';
     byId('worksheet').prepend(anchor);
   }
+  function installActivities() {
+    const script = document.createElement('script');
+    script.src = location.protocol === 'file:' ? '../links/slide-activity.js' : 'https://hongyul67-cpu.github.io/links/slide-activity.js';
+    script.onload = () => {
+      const section = byId('slides'), stage = section.querySelector('.slide');
+      const source = make('div', ''); source.className = 'aw-stage-source';
+      stage.after(source);
+      function refresh(row) {
+        if (!section.isConnected) return;
+        const prior = section.querySelector('.slide-activity-nav');
+        if (prior) prior.remove();
+        const part = extraDeck ? index+1 : slide+1;
+        const heading = extraDeck ? byId('aw-heading') : byId('heading');
+        const prompt = extraDeck ? byId('aw-ask') : byId('ask');
+        const path = new URL(location.href);
+        path.searchParams.delete('w'); path.searchParams.delete('activity');
+        path.searchParams.set('part',String(part)); path.hash='slides';
+        const file = location.pathname.split('/').pop();
+        let refs = [];
+        if (file === 'start-condition.html') {
+          refs = [byId(row.w===2?'paperLog':'paperDevices')];
+          const notes = byId('assignment').querySelectorAll('fieldset > p');
+          if (part===2) refs.push(notes[0]);
+          if (part===5) refs.push(notes[1]);
+          if (part===6) refs.push(notes[2]);
+        }
+        if (file === 'transition-sheet.html') {
+          refs = [byId('assignment').querySelector('.chain'),byId('worksheet').querySelectorAll('table')[row.w===7?0:1]];
+        }
+        if (file === 'commissioning.html') refs = [byId('paperData')];
+        if (extraDeck) refs = [practice.querySelector('figure'),byId('aw-info'),byId('aw-ref')];
+        source.replaceChildren();
+        for (const node of refs.filter(Boolean)) {
+          const copy=node.cloneNode(true);
+          copy.removeAttribute('id');
+          copy.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+          source.append(copy);
+        }
+        const base=new URL('.',location.href);
+        const resource=(label,relative)=>({label,url:new URL(relative,base).href});
+        const assignment=new URL(path.href); assignment.hash='assignment';
+        const items=[
+          resource('다음 적용 · '+row.name,'handout/class-w'+String(row.w).padStart(2,'0')+'.html#practice'),
+          resource('같은 모듈 보충 유인물',byId('aw-plus').getAttribute('href')),
+          resource('기존 과제 · 작업 결과 기록',assignment.href)
+        ];
+        window.SlideActivity.mount({
+          key:'automation/'+file+'/'+part, current:true, url:path.href,
+          title:heading.textContent, source:[stage,source],
+          questions:[prompt.textContent,'짝이 확인한 근거 · 위 그림이나 표에서 짚은 위치와 읽은 표기·값을 적으세요.'],
+          items,anchor:source,where:'afterend'
+        });
+      }
+      const selectedPart = Number(new URLSearchParams(location.search).get('part'));
+      if (Number.isInteger(selectedPart) && selectedPart>0) {
+        if (extraDeck && selectedPart<=rows.length) { index=selectedPart-1; show(rows[index]); }
+        else if (!extraDeck && selectedPart<=deck.length) { slide=selectedPart-1; drawSlide(); }
+      }
+      updateActivities=refresh;
+      const week = parseInt((extraDeck ? byId('aw-heading') : byId('heading')).textContent,10);
+      show(rows.find(r=>r.w===week) || rows[index]);
+    };
+    document.head.append(script);
+  }
+
   show(current);
+  installActivities();
   if (location.hash === '#practice') requestAnimationFrame(()=>practice.scrollIntoView());
 })();
 

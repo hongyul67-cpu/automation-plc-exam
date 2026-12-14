@@ -816,6 +816,51 @@ function openBoardPro(comparisonOnly=false){
     alert('수업자료를 불러오지 못했습니다.'); return;
   }
   const ALL = comparisonOnly ? window.LESSON.filter(s=>s.u==='8. 출력 명령과 완료 입력') : window.LESSON;
+  // 원래 설명 장의 그림·발문은 전자칠판의 '이 장의 활동지'가 가져온다.
+  const materials={
+  "1": [
+    "센서는 상태를 알려 주고 제어기는 그 상태를 읽어 동작을 정한다.",
+    "접점 입력 읽기",
+    "https://hongyul67-cpu.github.io/sequence-plc-master/start-condition.html?part=1#slides"
+  ],
+  "2": [
+    "PLC 입출력과 연산은 한 스캔 중 어느 때 갱신되는지 구분한다."
+  ],
+  "3": [
+    "위치 센서 표시는 그 위치를 감지했음을 뜻한다. 액추에이터에 내린 명령과 나란히 적어 보자.",
+    "끝 위치 입력이 늦는 사건",
+    "detective.html?part=2#slides"
+  ],
+  "4": [
+    "밸브에 보내는 전기 신호와 실린더 끝에서 돌아오는 신호를 나눈다."
+  ],
+  "5": [
+    "타이머는 시간, 카운터는 사건 횟수를 세므로 설정값의 단위를 먼저 읽는다."
+  ],
+  "6": [
+    "단계 안에는 지금 내보낼 출력을, 단계 사이에는 다음으로 넘어갈 조건을 적는다.",
+    "다른 공정에서 전환 조건 찾기",
+    "transition-sheet.html?part=3#slides"
+  ],
+  "7": [
+    "순서도에서 출발 조건과 완료 조건을 구별하고 시험 요구와 대조한다.",
+    "실습대 관찰 기록 대조",
+    "commissioning.html?part=3#slides"
+  ],
+  "8": [
+    "명령 신호가 켜진 행과 끝 위치 입력이 처음 켜진 행을 같은 사건에서 찾는다.",
+    "사건 기록에서 출력과 입력 구분",
+    "detective.html?part=1#slides"
+  ]
+};
+  function classMaterials(slide) {
+    const row=materials[(slide.u.match(/^\d+/)||[])[0]];
+    if (!row) return [];
+    const out=[{label:'단원 보충',note:row[0]}];
+    if (row[1]) out.push({label:'다음 적용 · '+row[1],url:new URL(row[2],location.href).href});
+    return out;
+  }
+  ALL.forEach(slide=>{slide.materials=classMaterials(slide);});
   const units = [...new Set(ALL.map(s=>s.u))];
   const menu = units.map(u=>{
     const list = ALL.filter(s=>s.u===u);
