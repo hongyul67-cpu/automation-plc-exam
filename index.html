@@ -82,8 +82,8 @@
   /* 3단계 작업대 — 참고 자료(순서도·I/O 할당표)를 옆에 띄워두고 푼다.
      I/O 할당표는 시험지에 인쇄되어 주어지므로 외우게 할 이유가 없다. */
   .ws{display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:12px; align-items:start}
-  /* 데스크톱에서는 1080 래퍼를 벗어나 화면을 더 쓴다 — 참고자료(원본 시험지·선도)가
-     좁은 띠에 몰려 스크롤되는 답답함을 없애고, 원본 이미지를 크게 본다. */
+  /* 데스크톱에서는 1080 래퍼를 벗어나 화면을 더 쓴다 — 참고자료(학습용 카드·선도)가
+     좁은 띠에 몰려 스크롤되는 답답함을 없애고, 참고 내용을 크게 본다. */
   @media(min-width:1101px){
     .ws{position:relative; left:50%; transform:translateX(-50%);
         width:min(96vw,1500px); grid-template-columns:minmax(0,1fr) 500px}
@@ -112,7 +112,7 @@
   details.blk2 summary::before{content:'▾ '; color:var(--acc)}
   details.blk2:not([open]) summary::before{content:'▸ '}
 
-  /* 클릭 확대 모달 — 선도·순서도·원본 시험지를 크게 본다 */
+  /* 클릭 확대 모달 — 선도·순서도·학습용 카드를 크게 본다 */
   #zoom{position:fixed; inset:0; background:rgba(0,0,0,.88); z-index:100; display:none;
     align-items:center; justify-content:center; padding:10px; cursor:zoom-out}
   #zoom.on{display:flex}
@@ -348,7 +348,19 @@ body.teach-open #teachwrap #demo, body.teach-open #teachwrap #quiz, body.teach-o
   .choice.correct{box-shadow:0 3px 0 #58cc6a}
   .choice.wrong{box-shadow:0 3px 0 #ff8a9a}
 </style>
-</head>
+<style>
+ .read-flow{font-size:.98rem;color:var(--tx);padding:.4rem;line-height:1.6}
+ .read-flow ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.42rem;list-style:none;padding:0}
+ .read-flow li{border:1px solid #739ac0;border-radius:6px;padding:.48rem}
+ .read-flow li b{color:var(--acc)}
+ .brief-chart{background:#0c2131;border-radius:8px;padding:8px;display:flex;justify-content:center}
+ .next-check{display:block;margin:.8rem 0 .15rem;min-height:42px}
+ .cond,.blk,summary,button,.pill,#zoomInner{overflow-wrap:anywhere;word-break:keep-all}
+ #zoomInner .read-flow,#zoomInner .cond{max-width:800px;background:#10233a;color:#f3f9ff;padding:1rem}
+ #zoomInner .brief-chart+P{color:white}
+ #zoomInner .brief-chart{min-width:470px}
+ @media(max-width:550px){.row,.cols,.grid,.card,.panel,.stage,.blk,button,.row>*{min-width:0}.row{flex-wrap:wrap}#zoomInner .brief-chart{min-width:0}.cond{line-height:1.62}}
+ </style></head>
 <body>
 <div id="zoom" onclick="zoomClose()"><span id="zoomHint">✕ 닫기 (아무 곳이나 탭)</span><div id="zoomInner"></div></div>
 <div class="wrap">
@@ -356,15 +368,17 @@ body.teach-open #teachwrap #demo, body.teach-open #teachwrap #quiz, body.teach-o
   <!-- ============ 시작화면 ============ -->
   <section id="home">
     <h1>⚙️ 자동화설비기능사 실기 · PLC제어작업</h1>
-    <div class="sub">공개문제 공정순서도를 조립하고, 가상 설비로 시운전해 봅니다.</div>
+    <div class="sub">공개 과제 20형을 바탕으로 만든 학습 모형입니다. 실제 설비에 연결되지 않습니다.</div>
 
     <div class="tierbar" id="tierBar" onclick="openRank()"></div>
 
     <div class="card">
       <div class="row" style="justify-content:space-between; margin-bottom:10px">
-        <b>1. 공개문제 선택</b><span class="pill" id="pilotNote"></span>
+        <b>1. 연습 유형 선택</b><span class="pill" id="pilotNote"></span>
       </div>
       <div class="grid" id="probGrid"></div>
+      <details class="cond"><summary>기준 자료와 기호 읽기</summary><p><a href="https://www.q-net.or.kr/cst006.do?artlSeq=5199091&amp;brdId=Q006&amp;gSite=Q&amp;id=cst00602" target="_blank" rel="noopener noreferrer">한국산업인력공단 2025년 10월 공개 과제</a>의 조건을 학습용으로 정리했습니다. 응시할 때는 해당 회차의 공지와 과제를 확인하세요.</p>
+      <p>공개 과제의 참고용 표 1은 S3 비금속, S4 금속으로 표기하고 기기별로 배정을 조정하도록 합니다. 여기서는 S3을 금속, S4를 두 재질 모두의 도착 신호로 설정한 별도 모형을 씁니다. 기호와 역할을 함께 적으세요.</p></details>
     </div>
 
     <div class="card">
@@ -532,7 +546,7 @@ body.teach-open #teachwrap #demo, body.teach-open #teachwrap #quiz, body.teach-o
       </div>
       <aside class="side">
         <div class="card" style="border-color:var(--acc2)">
-          <div class="cond" style="margin:0; color:var(--warn)">이 문제의 부가조건 원문과 예시 래더입니다.</div>
+          <div class="cond" style="margin:0; color:var(--warn)">학습용 조건 요약과 예시 래더입니다. 첫 선택을 채점하고 풀이 뒤 다음으로 이동합니다.</div>
         </div>
         <div id="addOrig"></div>
       </aside>
@@ -577,15 +591,17 @@ body.teach-open #teachwrap #demo, body.teach-open #teachwrap #quiz, body.teach-o
       <div><b id="simTitle"></b> <span class="pill" id="simSrc"></span></div>
       <button onclick="goHome()">🏠 처음으로</button>
     </div>
-    <div id="simBanner"></div>
+    <p class="cond" id="simScope"></p>
+    <p class="cond">가상 공정의 기본 투입·정렬과 종료 조건을 확인합니다. 시간은 화면용이며 추가 버튼 입력·유형별 정지 및 해제 동작 전체를 재현하지 않습니다. 가상 정지는 진행을 중단하고 모형을 초기화한 뒤 다시 시작합니다. 실제 장비의 안전 절차는 담당 교사와 장비 지침을 따르세요.</p>
+    <div id="simBanner" role="status"></div>
     <div class="card">
       <div id="stage"></div>
       <div class="hud" id="hud"></div>
       <div class="row" style="margin-top:10px">
         <button class="btn-main" id="btnPB2" onclick="runCycle('단속')">▶ PB2 단속동작 (1사이클)</button>
         <button class="btn-main" id="btnPB3" onclick="runCycle('연속')">▶▶ PB3 연속동작</button>
-        <button id="btnStop" onclick="estop()" disabled>■ 비상정지</button>
-        <button onclick="loadWork()">↺ 공작물 재적재</button>
+        <button id="btnStop" onclick="estop()" disabled>■ 모형 중단</button>
+        <button onclick="loadWork()">↺ 모형 초기화·재적재</button>
       </div>
       <div class="log" id="log"></div>
     </div>
@@ -625,44 +641,60 @@ body.teach-open #teachwrap #demo, body.teach-open #teachwrap #quiz, body.teach-o
   </section>
 </div>
 
-<script src="data.js"></script>
+<script src="data.js?v=1216a"></script>
 <!-- 그림 — 그리는 도구(fig.js)는 links 의 공용 파일, 그림 모음(figs.js)은 이 저장소 것.
      배우기 쪽과 수업 슬라이드가 같은 그림을 쓴다. lesson.js 보다 먼저 부른다. -->
 <script src="https://hongyul67-cpu.github.io/links/fig.js"></script>
-<script src="figs.js"></script>
+<script src="figs.js?v=1216a"></script>
 <!-- 수업 슬라이드 — 예전 board.html 이 index 안으로 들어왔습니다.
      원고(lesson.js)는 이 저장소 것이고, 화면은 links 의 공용 board-pro.js 입니다.
      저장소마다 사본을 두지 않습니다 — 고칠 일이 있으면 links 저장소에서 고칩니다. -->
-<script src="lesson.js"></script>
+<script src="lesson.js?v=1216a"></script>
 <script src="https://hongyul67-cpu.github.io/links/board-pro.js"></script>
 <script>
 /* ===================== 공통 ===================== */
 const $ = id => document.getElementById(id);
 
-/* ── 클릭 확대 + 원본 시험지 이미지 ────────────────────────────
-   원본 PDF 3쪽(7-2 변위단계선도 / 7-3 조건 / 7-4 공정순서도)을 문제별 이미지로 띄운다. */
+/* ── 클릭 확대 + 학습용 카드 이미지 ────────────────────────────
+   단계선도와 순서 카드는 학습 모형 데이터로 표시한다. */
 function zoomOpen(html){ $('zoomInner').innerHTML = html; $('zoom').classList.add('on'); }
 function zoomClose(){ $('zoom').classList.remove('on'); $('zoomInner').innerHTML=''; }
 function zoomImg(src){ zoomOpen(`<img src="${src}">`); }
 function zoomHTML(html){ zoomOpen(html); }        // svg 등 마크업 확대
-const origSrc = (pid, tag) => `images/orig/p${String(pid).padStart(2,'0')}_${tag}.png`;
-function origImg(pid, tag, cap){
-  const src = origSrc(pid, tag);
-  return `<img class="origimg" src="${src}" loading="lazy" onclick="zoomImg('${src}')">` +
-         (cap ? `<div class="origcap">${cap} · 탭하면 크게</div>` : '');
+/* 공개 요건을 훈련용 단계 카드로 다시 구성한다. */
+function practiceAsset(pid,tag){
+ const p=PROBLEMS.find(q=>q.id===Number(pid));
+ if(tag==='disp') return '<div class="brief-chart">'+dispSVG(pid,null)+'</div><p>한 구간은 양쪽 세로선 사이입니다. 9는 1과 같은 끝 위치입니다. 채운 칸은 표시등이 켜진 구간입니다.</p>';
+ if(tag==='cond')return '<div class="cond">'+condFullHTML(p)+'</div>';
+ const cards=p.seq.map((key,j)=>'<li><b>'+String(j+1).padStart(2,'0')+'</b> '+BLOCKS[key].t+'</li>').join('');
+ const other=p.ejectMaterial==='금속'?'비금속':'금속';
+ return '<div class="read-flow"><p>시작 · 적재 확인 → 가공과 이송</p><ol>'+cards+'</ol><p>재질 판별 뒤 · '+p.ejectMaterial+'은 배출, '+other+'은 저장 → 컨베이어 정지</p><p>'+(p.repeat?'연속 응용 · '+p.repeat.note:'연속은 정해진 종료 조건을 대조하세요.')+'</p></div>';
 }
-/* 풀이 화면 공용 '원본 시험지' 패널 — tags: ['disp','flow','cond'] 중 필요한 것 */
-function origPanel(pid, tags){
-  const lab = {disp:'변위단계선도(7-2)', flow:'공정순서도(7-4)', cond:'조건 원문(7-3)'};
-  return `<details class="card blk2"><summary>📄 원본 시험지</summary>` +
-    `<div class="cond" style="margin:2px 0 6px; color:var(--warn)">실제 시험지에 이렇게 나옵니다.</div>` +
-    tags.map(t=>origImg(pid, t, lab[t])).join('') + `</details>`;
+function origPanel(pid,tags){
+ const names={disp:'단계별 변위와 표시등',flow:'공정 순서 카드',cond:'요구사항 요약'};
+ return '<details class="card blk2"><summary>학습용 예시 · '+pid+'형 자료</summary>'+
+ tags.filter(k=>k!=='cond'||tags.length===1).map(k=>'<h4>'+names[k]+'</h4>'+practiceAsset(pid,k)+
+ '<button type="button" onclick="zoomHTML(practiceAsset('+pid+',\''+k+'\'))">크게 보기</button>').join('')+'</details>';
 }
-/* 단속·연속·부가조건 원문을 한 패널에 — 문제마다 단속/연속/부가가 다르니 풀 때 옆에 둔다 */
+function waitNext(id,step){
+ const host=$(id);
+ const b=document.createElement('button');
+ b.type='button'; b.className='btn-main next-check'; b.textContent='다음으로 →';
+ b.addEventListener('click',()=>{b.disabled=true;step();},{once:true});host.appendChild(b);
+ b.focus({preventScroll:true});
+ if(b.getBoundingClientRect().bottom>innerHeight||b.getBoundingClientRect().top<0)host.scrollIntoView({block:'center'});
+}
+function reasonStep(s,tst,cond){
+ const id=Number(s.id.slice(1));
+ const next=cond?s.cond.map(k=>k.startsWith('!')?(SIGNALS[k.slice(1)]||k)+' 꺼짐':(SIGNALS[k]||k)).join(' 그리고 '):driveText(s);
+ if(cond) return '<b>'+s.id+' 진입</b> · '+next+'. '+(id===1?'시작 조건을 확인합니다.':(tst?'단계선도의 직전 구간이 끝나는 순간입니다.':'앞 단계의 완료 신호나 재질 판별을 확인합니다.'));
+ if(!s.drive.length&&!s.timer)return '<b>'+s.id+'</b> · 새 출력 명령이 없습니다. 마지막 복귀 입력을 대조하고 처음 상태를 확인합니다.';
+ return '<b>'+s.id+' 구동</b> · '+next+'. '+(s.timer?'이 구간에서 시간을 세고 다음 단계에서 완료 신호를 봅니다.':tst?'바뀌는 행과 표시등을 모두 읽습니다. 이전 상태를 유지하는 행은 새 명령으로 세지 않습니다.':'전환에 쓰는 입력과 구분해 이 단계에서 달라지는 출력을 적습니다.');
+}
 function condFullHTML(p){
   return `<div><b>단속동작</b> PB2 — 금속·비금속 1개씩, 1사이클 후 종료.</div>` +
     `<div><b>연속동작</b> ${contStartTxt()} — 공작물 ${workTxt()}, ${contTxt()}.</div>` +
-    (p.repeat ? `<div style="color:var(--gold)"><b>부가2 반복</b> ${p.repeat.note}</div>` : '') +
+    (p.repeat ? `<div style="color:var(--gold)"><b>반복 구간</b> ${p.repeat.note}</div>` : '') +
     `<div style="margin-top:6px"><b>부가조건1</b> ${p.cond.add1}</div>` +
     `<div style="margin-top:4px"><b>부가조건2</b> ${p.cond.add2}</div>` +
     `<div style="margin-top:4px"><b>부가조건3</b> ${p.cond.add3}</div>`;
@@ -857,7 +889,12 @@ function openBoardPro(comparisonOnly=false){
     const row=materials[(slide.u.match(/^\d+/)||[])[0]];
     if (!row) return [];
     const out=[{label:'단원 보충',note:row[0]}];
-    if (row[1]) out.push({label:'다음 적용 · '+row[1],url:new URL(row[2],location.href).href});
+    if (row[1]) out.push({label:'응용 · '+row[1],url:new URL(row[2],location.href).href});
+    const unit=Number(slide.u.split('.')[0]);
+    const w=unit<3?7:unit<5?10:unit<7?9:unit===7?13:11;
+    const folder='handout/', ww=String(w).padStart(2,'0');
+    const mod=w<=9?3:w<=12?4:5;
+    [['응용 · 짝 실습',folder+'class-w'+ww+'.html#practice'],['응용 · 기존 유인물',folder+'w'+ww+'.html'],['보충 · 쉬운 단계와 심화',folder+'m'+mod+'-plus.html']].forEach(([label,path])=>out.push({label,url:new URL(path,location.href).href}));
     return out;
   }
   ALL.forEach(slide=>{slide.materials=classMaterials(slide);});
@@ -877,7 +914,7 @@ function openBoardPro(comparisonOnly=false){
   BoardPro.open({
     title:'📽️ PLC제어작업 · 수업 슬라이드',
     sub:'자동화설비기능사 실기 [시험2] 이론 수업용 화면입니다.<br>'+
-        '요점 → <b>발문</b> → 퀴즈 → 정답을 하나씩 열며 진행하고, 화면 어디든 손이나 펜으로 바로 판서할 수 있습니다.<br>'+
+        '그림으로 설명 → <b>같이 복습하자</b> → 근거 보기 순으로 진행합니다. 형성평가는 단원별 별도 묶음입니다. 화면 어디든 손이나 펜으로 바로 판서할 수 있습니다.<br>'+
         '요점 속 <b>파란 빈칸</b>은 눌러야 답이 보입니다.',
     menu: menu,
     /* 그림은 figs.js 에 있다 — 배우기 쪽과 같은 그림 (2026-09-30 그림08) */
@@ -947,7 +984,7 @@ function ioRows(rows, head){
     rows.map(r=>`<tr><td style="color:var(--acc); font-weight:700">${r.sym}</td><td>${r.fn}</td></tr>`).join('') + `</table>`;
 }
 /* ══════ 연수 메모(2026-12-03 받은 「연수 자료 공유.docx」)에서 가져온 것 ══════
-   ① 실습실 I/O 할당 「한 예」 — MPS 실습 장비 표. 공개문제 64쪽 표(이 도구의 기준)와 이름이 다르다.
+   ① 실습실 I/O 할당 「한 예」 — MPS 실습 장비 표. 해당 회차 문제지와 장비별 배정표(이 도구의 기준)와 이름이 다르다.
    ② 스텝 짜기 요령 — 「동작 순서를 글로 → 자기유지를 먼저 깔고 → 솔레노이드에 잇기」, 연습 2개.
       래더는 메모의 GX Works2 사진을 보고 이 도구의 이름(LS·SOL·A스텝)으로 다시 그렸다. */
 const IO_EXAMPLE = {
@@ -965,7 +1002,7 @@ function ioExampleHTML(open){
   return `<details class="card blk2"${open?' open':''}><summary>📋 한 예: 어느 실습실의 I/O 할당표 (연수 메모)</summary>
     <div class="cond" style="margin:6px 0">주소를 어떻게 매기는지 <b>보기로만</b> 보세요. 입력은 X00~X0F, 출력은 Y10~Y19 — 미쓰비시는 주소를 16진수로 셉니다(X09 다음이 X0A).</div>
     <div class="cond" style="margin:0 0 8px; color:var(--warn)">⚠️ 이 표는 실습 장비 이름(CS1~CS8 · S2 용량형 · S3 광 · S4 유도형 · PB1 START …)이라 <b>공개문제 I/O표와 이름이 다릅니다.</b>
-      시험에서는 <b>공개문제 64쪽 표가 기준</b>입니다(CS1~CS8 = LS1~LS8 순서는 같음). 장비마다 다를 수 있어요.</div>
+      시험에서는 <b>해당 회차 문제지와 장비별 배정표가 기준</b>입니다(CS1~CS8 = LS1~LS8 순서는 같음). 장비마다 다를 수 있어요.</div>
     <div style="display:flex; gap:10px; flex-wrap:wrap; overflow-x:auto">${tb(IO_EXAMPLE.in,'입력')}${tb(IO_EXAMPLE.out,'출력')}</div></details>`;
 }
 /* LS ↔ 미쓰비시 표기 비교표 — 1단계 배우기 */
@@ -1066,10 +1103,10 @@ function buildLearn(key){
       P('<b>S3은 유도형</b>이라 <b>금속만</b> 반응합니다. <b>S4는 정전용량형</b>이라 <b>재질과 상관없이 전부</b> 반응합니다.') +
       P('그래서 판별은 이렇게 합니다:<br>· <b>금속 = S3</b><br>· <b>비금속 = S4 · S3̄</b> — 공작물은 왔는데(S4) 금속은 아니다(S3 꺼짐)') +
       TIP('비금속만 잡는 센서는 <b>없습니다.</b> "비금속 = 비금속센서"라고 생각하면 래더가 안 풀립니다. 그리고 개수를 재질 상관없이 셀 때도 <b>S4</b>로 셉니다.') +
-      TIP('⚠️ 공개문제 I/O표에는 S3이 "비금속 감지", S4가 "금속 감지"로 적혀 있습니다. 글자와 실제 동작이 다르니 <b>표의 이름이 아니라 센서의 성질</b>을 기준으로 프로그램하세요.'));
+      TIP('⚠️ 공개문제 I/O표에는 S3이 "비금속 감지", S4가 "금속 감지"로 적혀 있습니다. 표 1은 참고용입니다. 우리 모형은 S3=금속, S4=물체로 따로 배정한 예입니다.'));
     P1.push(H2('출력 — 실린더를 움직이는 SOL') +
       ioRows(IO_TABLE.out.filter(r=>r.sym.startsWith('SOL')), '출력') +
-      P('<b>공급실린더만 SOL이 2개</b>(SOL1 전진 / SOL2 후진)입니다. 이걸 <b>양솔</b>이라 합니다. 전진도 후진도 각각 명령해야 하고, 신호가 없으면 그 자리에 그냥 멈춰 있습니다.') +
+      P('<b>공급실린더만 SOL이 2개</b>(SOL1 전진 / SOL2 후진)입니다. 이걸 <b>양솔</b>이라 합니다. 전진도 후진도 각각 명령해야 하고, 출력을 끊었다고 실린더가 그 자리에 멈춘다고 볼 수는 없습니다.') +
       P('나머지 가공·송출·배출은 SOL이 <b>1개</b>뿐입니다. 이게 <b>편솔</b>입니다. 출력을 주면 나가고, <b>출력을 끊으면 스프링이 알아서 되돌립니다.</b>') +
       TIP('그래서 래더에서 <b>"가공실린더 상승"이라는 출력은 없습니다.</b> SOL3을 끊는 게 곧 상승입니다. 처음 배울 때 제일 많이 막히는 지점입니다.'));
     P1.push(H2('나머지 출력') +
@@ -1085,7 +1122,7 @@ function buildLearn(key){
       makerCompareHTML() +
       P('이 도구는 기본이 LS 표기입니다. 첫 화면이나 배우기 맨 위의 <b>「래더 표기」</b> 단추를 누르면 래더 그림·보기의 글자가 미쓰비시 표기로 바뀝니다.') +
       `<div class="row" style="margin:6px 0 4px">${makerSwitchHTML()}</div>` +
-      TIP('미쓰비시 타이머는 <b>0.1초 단위</b>라 2초는 K20, 3초는 K30 입니다. K 는 「십진수 상수」라는 뜻 — 16진수는 H 를 씁니다.'));
+      TIP('미쓰비시 이 모형의 일반 저속 타이머는 <b>0.1초 단위</b>라 2초는 K20, 3초는 K30 입니다. K 는 「십진수 상수」라는 뜻 — 16진수는 H 를 씁니다.'));
   }
   if(key==='tst'){
     P1.push(H2('테스트동작부터 만드는 이유') +
@@ -1304,6 +1341,7 @@ function goHome(){
   stopSim(); renderHome();
 }
 function startStage(k){
+  ['asm','sim','done','io','lad','add','learn','tst','rank'].forEach(s=>$(s).classList.add('hide'));
   $('home').classList.add('hide');
   $(k).classList.remove('hide');
   bumpTry(k);   // 이 단계를 몇 번째 도전하는지 — 제출 시 생기부 키워드에 쓰인다
@@ -1327,6 +1365,7 @@ const IO_MEAN_IN = [
   ['LS7','배출실린더가 후진을 끝냈다'], ['LS8','배출실린더가 전진을 끝냈다'],
   ['S1','매거진에 공작물이 있다'], ['S2','컨베이어 위 공작물을 감지했다(이송 감지)'],
   ['S3','금속 공작물이다(유도형 — 금속만 반응)'], ['S4','공작물이 왔다(정전용량형 — 재질 무관)'],
+  ['SW1','PB1을 눌렀다 — 테스트동작 시작'],
   ['SW2','PB2를 눌렀다 — 단속동작 시작'], ['SW3','PB3를 눌렀다 — 연속동작 시작'],
   ['SW4','비상정지를 눌렀다']
 ];
@@ -1341,30 +1380,30 @@ function buildIOQs(){
   const qs = [];
   /* 입력 4문항 + 출력 4문항을 무작위로 뽑되, 오답은 같은 종류(입력↔입력)에서만 */
   shuffle(IO_MEAN_IN).slice(0,4).forEach(([sym,mean])=>{
-    qs.push({ q:`입력 <b>${sym}</b>이(가) 켜졌다는 것은 무슨 뜻입니까?`, a:mean,
+    qs.push({ q:`모형에서 입력 <b>${sym}</b>이 켜졌을 때 읽을 수 있는 상태는?`, a:mean,
       pool: IO_MEAN_IN.map(x=>x[1]), why:`${sym} = ${mean}` });
   });
   shuffle(IO_MEAN_OUT).slice(0,4).forEach(([sym,mean])=>{
-    qs.push({ q:`출력 <b>${sym}</b>에 출력을 주면 어떻게 됩니까?`, a:mean,
+    qs.push({ q:`모형에서 <b>${sym}</b>은 어떤 출력 명령입니까?`, a:mean,
       pool: IO_MEAN_OUT.map(x=>x[1]), why:`${sym} = ${mean}` });
   });
   qs.push({ q:'공급실린더(CYL1)는 SOL1(전진)·SOL2(후진) 두 개를 쓰는 <b>양솔</b>입니다. 양솔의 특징은?',
-    a:'신호가 없으면 그 자리에 멈춰 있다',
-    pool:['신호가 없으면 그 자리에 멈춰 있다','출력을 끊으면 스프링으로 되돌아온다','힘이 두 배가 된다','리밋스위치가 필요 없다'],
-    why:'양솔은 전진·후진에 각각 솔레노이드가 있어 신호가 끊겨도 <b>그 자리를 유지</b>합니다. 출력을 끊으면 스프링으로 되돌아오는 것은 <b>편솔</b>(CYL2~4)입니다.' });
+    a:'전진과 후진을 서로 다른 코일로 지시한다',
+    pool:['전진과 후진을 서로 다른 코일로 지시한다','출력을 끊으면 스프링으로 되돌아온다','힘이 두 배가 된다','리밋스위치가 필요 없다'],
+    why:'양솔은 전진·후진에 각각 솔레노이드가 있어 각 방향의 명령이 다릅니다. 밸브 방향과 실제 실린더 위치는 구분합니다. 출력을 끊으면 스프링으로 되돌아오는 것은 <b>편솔</b>(CYL2~4)입니다.' });
   qs.push({ q:'가공실린더(CYL2)를 <b>상승</b>시키려면 래더에서 어떻게 해야 합니까?',
     a:'SOL3 출력을 끊는다',
     pool:['SOL3 출력을 끊는다','SOL4 출력을 낸다','SOL3 출력을 계속 낸다','LS3 접점을 강제로 켠다'],
     why:'CYL2·3·4는 편솔입니다. 상승·후진은 별도 출력이 아니라 해당 SOL 출력을 끊으면 스프링이 되돌립니다. 그래서 구동부는 보통 (스텝n · 스텝m̄) → SOL 형태가 됩니다.' });
-  qs.push({ q:'공작물이 <b>금속</b>인 것을 알려주는 센서는? <span class="cond">(공개문제 표의 이름이 아니라 센서의 실제 동작 기준)</span>', a:'S3',
+  qs.push({ q:'공작물이 <b>금속</b>인 것을 알려주는 센서는? <span class="cond">(이 화면의 학습용 센서 배정)</span>', a:'S3',
     pool:['S3','S4','S2','S1'],
-    why:'S3이 유도형이라 <b>금속만</b> 잡습니다. S4는 정전용량형이라 재질과 무관하게 <b>전부</b> 잡습니다. (공개문제 표에는 S3 "비금속 감지"·S4 "금속 감지"로 적혀 있지만 실제 동작은 이렇습니다.)' });
+    why:'S3이 유도형이라 <b>금속만</b> 잡습니다. S4는 정전용량형이라 재질과 무관하게 <b>전부</b> 잡습니다. (공개문제 표에는 S3 "비금속 감지"·S4 "금속 감지"로 적혀 있지만 이 화면의 학습 모형은 따로 역할을 배정합니다.)' });
   qs.push({ q:'공작물이 <b>비금속</b>인 것은 어떻게 판별합니까?', a:'S4 · S3̄',
     pool:['S4 · S3̄','S3 · S4','S2 · S3̄','S1 · S2'],
     why:'비금속만 잡는 센서는 없습니다. S4로 "공작물이 왔다"를 알고, S3(금속)이 안 켜졌으면 비금속입니다 — 그래서 래더에서 <b>S4 · S3̄</b> 로 겁니다.' });
   qs.push({ q:'부가조건에서 공작물 개수를 <b>재질 상관없이</b> 세려면 무엇으로 셉니까?', a:'S4',
     pool:['S4','S3','S1','S2'],
-    why:'S4가 재질과 무관하게 전부 잡으니 카운터(CTU)의 입력으로 씁니다. S3으로 세면 금속만 세집니다.' });
+    why:'모형에서는 두 재질 모두 S4에 반응합니다. 물체마다 한 번씩 바뀌는 시점을 셉니다. S3으로 세면 금속만 세집니다.' });
   return shuffle(qs).slice(0, 12);
 }
 function startIO(){ ioQs = buildIOQs(); ioIdx = 0; ioHit = 0; $('ioBanner').innerHTML='';
@@ -1395,7 +1434,7 @@ function ansIO(i){
   btns.forEach(b=>{ b.disabled = true; if(decodeURIComponent(b.dataset.v)===q.a) b.classList.add('ok'); });
   sGood();
   $('ioWhy').innerHTML = `💡 ${q.why}`;
-  setTimeout(()=>{ ioIdx++; drawIO(); }, 800);
+  waitNext('ioWhy',()=>{ ioIdx++; drawIO(); });
 }
 
 /* ===================== 변위단계선도 도해 =====================
@@ -1414,7 +1453,7 @@ function dispSVG(pid, now){
     s += `<line x1="${x(i)}" y1="${top-6}" x2="${x(i)}" y2="${H-12}" stroke="${hi?'#fbbf24':'#254157'}" stroke-width="${hi?2:1}"/>
           <text x="${x(i)}" y="${top-10}" fill="${hi?'#fbbf24':'#8fb6d6'}" font-size="9" text-anchor="middle">${i===N?'9=1':i}</text>`;
   }
-  if(now) s += `<rect x="${x(now)}" y="${top-6}" width="${x(now+1)-x(now)}" height="${H-top-6}"
+  if(now && now<N) s += `<rect x="${x(now)}" y="${top-6}" width="${x(now+1)-x(now)}" height="${H-top-6}"
                   fill="rgba(251,191,36,.10)"/>`;
   D.rows.forEach((r,i)=>{
     s += `<text x="${L-6}" y="${top+i*rowH+18}" fill="#8fb6d6" font-size="10" text-anchor="end">${r.n}</text>`;
@@ -1446,7 +1485,7 @@ let tstSteps = [], tstIdx = 0, tstHit = 0, tstTot = 0, tstPhase = 'cond', tstAns
 function startTst(){
   tstSteps = BSTEPS[prob.id]; tstIdx = 0; tstHit = 0; tstTot = 0; tstPhase = 'cond';
   $('tstTitle').textContent = `2단계 · ${prob.name} 테스트동작`;
-  $('tstBanner').innerHTML = `<div class="banner warn">테스트동작이 되지 않는 작품은 <b>실격</b>입니다. 시험장에서 가장 먼저 만드세요.</div>`;
+  $('tstBanner').innerHTML = `<div class="banner warn">테스트동작이 되지 않는 작품은 <b>참고한 공개 예시의 실격 항목</b>입니다. 이 모형은 B체인부터 확인합니다.</div>`;
   $('tstDone').innerHTML = '아직 없습니다.';
   $('tstIO').innerHTML = ioGroupsHTML();
   $('tstOrig').innerHTML = origPanel(prob.id, ['disp']) + condPanel(prob) + learnRefPanel('tst');
@@ -1505,12 +1544,13 @@ function ansTst(btn){
   sGood();
   if(tstPhase==='cond'){
     $('tstWhy').innerHTML = `💡 <b>${st.id} = (${ans} + ${st.id}) · ${prev || `B${tstSteps.length}̄`}</b>`;
-    setTimeout(()=>{ tstPhase='drive'; drawTst(); }, 900);
+    $('tstWhy').innerHTML += '<br>'+reasonStep(st,true,true);
+    waitNext('tstWhy',()=>{ tstPhase='drive'; drawTst(); });
   }else{
-    $('tstWhy').innerHTML = '💡 좋습니다.';
+    $('tstWhy').innerHTML = reasonStep(st,true,false);
     const line = `<div><b>${st.id}</b> = (${condsTxt(st.cond)} + ${st.id}) · ${prev || `B${tstSteps.length}̄`} → ${ans}</div>`;
     $('tstDone').innerHTML = ($('tstDone').innerHTML.startsWith('아직') ? '' : $('tstDone').innerHTML) + line;
-    setTimeout(()=>{ tstPhase='cond'; tstIdx++; drawTst(); }, 900);
+    waitNext('tstWhy',()=>{ tstPhase='cond'; tstIdx++; drawTst(); });
   }
 }
 
@@ -1554,7 +1594,7 @@ function startLad(){
      접점    T3.Q · C1.Q       ↔  T3 · C1
      카운터  CTU (PV=5, R)     ↔  OUT C1 K5 + RST C1
      점멸    _T1S(0.5초 ON/OFF) ↔ SM412(1초 클럭) · _T2S(1초 ON/OFF) ↔ SM413(2초 클럭)
-   SM412 는 교재 107쪽에서 봤고, SM413 은 교재에 없어 Q CPU 특수 릴레이 규칙(SM412 다음 칸)을 따랐다.
+   SM412 는 교재 107쪽에서 봤고, SM413은 Q 계열의 2초 클럭을 가정한다.
    테스트 도중에는 표기를 못 바꾼다(문제를 다시 그리면 채점 1회가 깨진다) — 첫 화면·배우기에서만. */
 const MAKER_KEY = 'plcx_maker';
 let MAKER = (()=>{ try{ return localStorage.getItem(MAKER_KEY)==='mel' ? 'mel' : 'ls'; }catch(e){ return 'ls'; } })();
@@ -1597,7 +1637,7 @@ const condsTxt = a => a.map(condTxt).join(' · ');
 /* 연속동작 종료 조건이 문제마다 다르다 — 대개 소진까지지만 4번은 3사이클 */
 const contTxt = () => prob.contCycles ? `${prob.contCycles}사이클 연속 작동 후 종료`
   : (prob.contUntil || '모두 소진될 때까지');
-/* 8번만 PB3를 2회 눌러야 시작한다. 적재 조건에 재질 제한이 붙는 문제도 있다 */
+/* 8·12번은 PB3를 2회 눌러야 시작한다. 적재 조건에 재질 제한이 붙는 문제도 있다 */
 const contStartTxt = () => prob.contStart || 'PB3';
 const workTxt = () => `${prob.minWork}개 이상` + (prob.minNote ? `(${prob.minNote})` : '');
 /* 화면에 이미 그려진 'S3̄' 같은 표기를 다시 설명으로 바꿀 때 */
@@ -1619,7 +1659,7 @@ function rungSVG(st, prev, condShown){
   /* 폭은 내용에 맞춰 정한다 — 조건이 1개인데 700px을 쓰면 접점과 코일 사이가 텅 빈다 */
   const coilX = prevX + 92, railR = coilX + 40, W = railR + 20;
   const reset = ladIdx===0;                                       // A1은 마지막 스텝의 b접점으로 끊는다
-  const prevLabel = reset ? `A${ladSteps.length}` : prev;
+  const prevLabel = reset ? ladSteps[ladSteps.length-1].id : prev;
 
   let s = `<svg viewBox="0 0 ${W} 118" style="width:100%; max-width:${W}px">
     <line x1="${railL}" y1="14" x2="${railL}" y2="112" stroke="${WIRE}" stroke-width="2"/>
@@ -1706,12 +1746,13 @@ function ansLad(btn){
   sGood();
   if(ladPhase==='cond'){
     $('ladWhy').innerHTML = `💡 <b>${st.id} = (${ans} + ${st.id}) · ${prev || `A${ladSteps.length}̄`}</b> — ${st.cond.map(condName).join(' 그리고 ')}`;
-    setTimeout(()=>{ ladPhase='drive'; drawLad(); }, 900);
+    $('ladWhy').innerHTML += '<br>'+reasonStep(st,false,true);
+    waitNext('ladWhy',()=>{ ladPhase='drive'; drawLad(); });
   }else{
-    $('ladWhy').innerHTML = `💡 좋습니다.`;
+    $('ladWhy').innerHTML = reasonStep(st,false,false);
     const line = `<div><b>${st.id}</b> = (${condsTxt(st.cond)} + ${st.id}) · ${prev || `A${ladSteps.length}̄`} → ${ans}</div>`;
     $('ladDone').innerHTML = ($('ladDone').innerHTML.startsWith('아직') ? '' : $('ladDone').innerHTML) + line;
-    setTimeout(()=>{ ladPhase='cond'; ladIdx++; drawLad(); }, 900);
+    waitNext('ladWhy',()=>{ ladPhase='cond'; ladIdx++; drawLad(); });
   }
 }
 
@@ -1721,18 +1762,21 @@ function buildAddQs(){
   const qs = [];
   const others = PROBLEMS.filter(p=>p.id!==prob.id);
   qs.push({ q:`<b>${prob.name} 부가조건 1</b>은 무엇입니까?`, a:prob.cond.add1,
-    pool:[prob.cond.add1].concat(others.map(p=>p.cond.add1)),
-    why:'부가조건 1은 문제마다 완전히 다릅니다. 램프 조건을 문제지에서 반드시 다시 읽으세요.' });
+    pool:[prob.cond.add1, '적재·재질 구분 없이 매 주기 종료 때 표시를 한 번 바꾼다.', '물체가 도착할 때마다 세 표시등을 모두 켠다.', '매거진 조건만 보고 이송과 판별 기록을 모두 생략한다.'],
+    why:'이 유형에서 먼저 판별할 사건과 결과를 짝지어 읽습니다. '+prob.cond.add1+'' });
+  qs.push({q:prob.name+' · 부가조건 2에서 대조할 기록은?',a:prob.cond.add2,
+    pool:[prob.cond.add2,'주기가 끝날 때마다 처리한 전체 수를 0으로 되돌린다.','공작물 수만큼 공급 방향 입력을 별도로 반복한다.','입력 조건 없이 매 주기 세 표시등을 함께 켠다.'],
+    why:'부가조건 1과 번호를 바꾸지 말고 이 시점과 결과를 기록합니다. '+prob.cond.add2});
   /* 해제 조건은 문제마다 다르고 셋 다 그럴듯해서 자주 틀린다 */
-  qs.push({ q:`<b>${prob.name} 부가조건 3</b>(비상정지) — 스위치를 <b>해제</b>하면?`, a:prob.cond.estopRelease,
-    pool:PROBLEMS.map(p=>p.cond.estopRelease).concat(['아무 동작도 하지 않습니다.']),
+  qs.push({ q:`<b>${prob.name} 부가조건 3</b>(비상정지) — 공개 사례의 <b>해제 뒤 기록</b>은? (모의 판독)`, a:prob.cond.estopRelease,
+    pool:PROBLEMS.map(p=>p.cond.estopRelease).concat(['매거진 개수만 두 배로 표시']),
     why:`${prob.name}: ${prob.cond.add3}` });
   qs.push({ q:`<b>${prob.name}</b>에서 <b>배출박스</b>로 가는 공작물의 재질은?`, a:prob.ejectMaterial,
     pool:['금속','비금속'], why:`${prob.name}은 ${prob.ejectMaterial}을 배출실린더로 밀어내고, ${prob.ejectMaterial==='금속'?'비금속':'금속'}은 컨베이어 끝 저장박스로 갑니다. 문제마다 반대인 경우가 있으니 주의!` });
-  qs.push({ q:'부가조건 1·2·3은 <b>언제</b> 채점됩니까?', a:'연속동작이 이상없이 작동되는 경우에만',
+  qs.push({ q:'2025년 공개 예시에서 부가조건의 채점 전제는?', a:'연속동작이 이상없이 작동되는 경우에만',
     pool:['연속동작이 이상없이 작동되는 경우에만','단속동작에서','테스트동작에서','언제나 따로 채점'],
-    why:'공개문제 요구사항 「바」 — 부가조건 1,2,3은 연속동작이 이상없이 작동되는 경우에만 채점합니다. 연속동작이 안 되면 부가조건은 0점입니다.' });
-  qs.push({ q:'<b>테스트동작이 되지 않는 작품</b>은 어떻게 됩니까?', a:'실격 — 채점 대상에서 제외',
+    why:'참고한 공개 예시에서는 연속동작이 정상일 때 부가조건을 확인합니다. 회차별 공지를 함께 확인하세요.' });
+  qs.push({ q:'2025년 공개 예시에서 <b>테스트동작 불능</b>은 어떻게 분류합니까?', a:'실격 — 채점 대상에서 제외',
     pool:['실격 — 채점 대상에서 제외','해당 항목만 감점','부가조건만 0점','재시도 기회 부여'],
     why:'수험자 유의사항 7)-(10): 테스트동작이 되지 않는 작품은 실격입니다. 테스트동작(B 스텝)을 가장 먼저 확실히 만드세요.' });
   qs.push({ q:'시스템 <b>초기화 상태</b>가 아닌 것은?', a:'컨베이어는 저속으로 계속 회전',
@@ -1878,21 +1922,22 @@ function ansAdd(btn){
   if(!addAnswered){ addAnswered = true; if(good) addHit++; }   // 점수는 첫 시도 기준
   if(!good){                                                   // 틀리면 그 보기만 잠그고 다시 — 원문 보고 스스로 고친다
     btn.disabled = true; btn.classList.add('no-'); sBad();
-    $('addWhy').innerHTML = `❌ 아직 아니에요 — 옆의 부가조건 원문을 보고 다시 골라보세요.`;
+    $('addWhy').innerHTML = `❌ 아직 아니에요 — 옆의 부가조건 요약을 보고 다시 골라보세요.`;
     return;
   }
   [...document.querySelectorAll('#addOpts .blk')].forEach(b=>{ b.disabled=true;
     if(decodeURIComponent(b.dataset.v)===q.a) b.classList.add('ok'); });
   sGood();
   $('addWhy').innerHTML = `💡 ${q.why}`;
-  setTimeout(()=>{ addIdx++; drawAdd(); }, 900);
+  waitNext('addWhy',()=>{ addIdx++; drawAdd(); });
 }
 
 /* ===================== 조립 모드 ===================== */
-let binArr = [], seqArr = [];
+let binArr = [], seqArr = [], firstAsm = null;
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; }
 
 function resetAsm(){
+  firstAsm=null;userSeq=null;
   binArr = shuffle(prob.seq); seqArr = [];
   $('asmTitle').textContent = prob.name;
   $('asmBanner').innerHTML = '';
@@ -1908,6 +1953,7 @@ function resetAsm(){
   drawAsm();
 }
 function drawAsm(){
+  $('btnToSim').classList.add('hide');$('btnCheck').disabled=false;userSeq=null;
   $('binCount').textContent = binArr.length + '개 남음';
   $('bin').innerHTML = binArr.length
     ? binArr.map((k,i)=>`<button class="blk" onclick="place(${i})"><span>${BLOCKS[k].t}</span><span class="no">▶</span></button>`).join('')
@@ -1944,7 +1990,9 @@ function checkAsm(){
     /* '2초 지연'이 두 번 나오는 문제가 있다 — 키는 달라도 학생 눈에는 같은 블록이니 표시명으로 채점 */
     if(BLOCKS[k].t === BLOCKS[prob.seq[i]].t){ hit++; el.classList.add('ok'); } else { el.classList.add('no-'); }
   });
-  const score = Math.round(hit/prob.seq.length*100);
+  if(firstAsm===null)firstAsm=hit;
+  const score = Math.round(firstAsm/prob.seq.length*100);
+  $('btnCheck').disabled=true;
   asmScore[prob.id] = Math.max(asmScore[prob.id]||0, score);
   saveBest('asm', score);
   if(hit === prob.seq.length){
@@ -1953,11 +2001,11 @@ function checkAsm(){
     $('btnCheck').disabled = true;
     $('btnToSim').classList.remove('hide');
     sGood();
-    finish(score, hit, prob.seq.length, '공정순서도 읽기', 'asm');
+    finish(score, firstAsm, prob.seq.length, '공정순서도 읽기 · 첫 제출', 'asm');
   }else{
     $('asmBanner').innerHTML =
       `<div class="banner bad"><b>${prob.seq.length-hit}개 위치가 틀렸습니다.</b> (${score}점)
-       빨간 블록을 고쳐 보세요. 헷갈리면 <b>시운전</b>으로 돌려 보면 어디서 충돌하는지 보입니다.</div>`;
+       점수는 첫 제출 기준입니다. 붉은 표시와 공정 순서를 대조하고 고쳐 보세요. 헷갈리면 <b>시운전</b>으로 돌려 보면 어디서 충돌하는지 보입니다.</div>`;
     userSeq = seqArr.slice();
     $('btnToSim').classList.remove('hide');
     sBad();
@@ -1975,6 +2023,9 @@ const GEO = {
 let S, raf=null, running=false, abortRun=false;
 
 function initSim(){
+  $('simScope').textContent='연속 입력 예시 · '+contStartTxt()+' / '+workTxt()+' / '+contTxt()+'. 모의 시작 버튼은 입력 조건이 충족된 때를 나타냅니다.';
+  $('btnPB3').textContent='▶▶ 연속 모의 시작 · '+contStartTxt();
+  $('btnStop').disabled=true;
   $('simTitle').textContent = prob.name;
   $('simSrc').textContent = userSeq ? '내가 조립한 순서로 실행' : '공정순서도(정답) 순서로 실행';
   $('simBanner').innerHTML = userSeq
@@ -1996,7 +2047,13 @@ function loadWork(){
   clearLamps();
   S.works = []; S.boxes={eject:0, keep:0}; S.onTable=null; S.onBelt=null;
   const n = Math.max(prob.minWork, 3);
-  for(let i=0;i<n;i++) S.works.push({ mat: Math.random()<.5 ? '금속' : '비금속' });
+  const required=[6,8,17,18].includes(prob.id)?['비금속','비금속','금속']:['금속','금속','비금속'];
+  while(required.length<n)required.push('비금속');
+  S.works = shuffle(required).map(mat=>({mat}));
+  $('btnPB2').disabled = $('btnPB3').disabled = false;
+  $('btnStop').disabled=true;
+  S.stopped=false;
+  $('simBanner').textContent=userSeq?'내 순서를 모형에서 확인합니다.':'예시 순서 시연 · 조립을 마친 뒤 내 순서로 확인하면 점수가 기록됩니다.';
   S.err=null; S.cycles=0; S.ok=0; S.metalStored=0; S.cntMetal=0; S.cntNon=0;
   draw();
   log(`매거진에 공작물 ${n}개 적재 (${S.works.map(w=>w.mat[0]).join('·')})`);
@@ -2006,7 +2063,7 @@ function log(msg, cls){
   if(cls) d.className = cls;
   d.textContent = msg; $('log').appendChild(d); $('log').scrollTop = 1e6;
 }
-function stopSim(){ abortRun=true; running=false; if(raf) cancelAnimationFrame(raf); }
+function stopSim(){ abortRun=true; running=false; if(raf) cancelAnimationFrame(raf);if(S)clearLamps(); }
 
 /* --- 그리기 --- */
 function cylSVG(x,y,len,dir,pos,label){
@@ -2117,6 +2174,7 @@ function moveBelt(toX, ms){
 
 /* --- 한 블록 실행 (여기서 충돌·불량 판정) --- */
 async function exec(key){
+  if(abortRun)return;
   const b = BLOCKS[key] || BRANCH_BLOCKS[key];
   if(!b) return;
   sStep();
@@ -2153,6 +2211,7 @@ async function exec(key){
         log('송출실린더 전진 — 공작물을 컨베이어로');
       }
       await moveCyl(b.dev, b.to, 520);
+      if(abortRun)return;
       log(`${b.t} 완료 → ${b.ls} ON`);
       break;
     case 'motor':
@@ -2219,7 +2278,7 @@ const LAMP1 = {
   7:  { countY:{metric:'metal', rules:[[2,'on']]}, clearY:'cont', conv:{lamp:'PL3', mode:'b05'} },
   8:  { mag:'on', conv:{lamp:'PL1', mode:'on'}, countY:{metric:'non', rules:[[2,'on']]}, clearY:'cont' },
   9:  { conv:{lamp:'PL2', mode:'b05'} },
-  10: { magBlinkEmpty:true, matY:{metal:'on',  non:'b05'}, clearY:'cycle' },
+  10: { matY:{metal:'on',  non:'b05'}, clearY:'cycle' },
   11: { mag:'on',          countY:{metric:'metal', rules:[[2,'on']]}, clearY:'cont' },
   12: { mag:'on',          matY:{metal:'on',  non:'b05'}, clearY:'cycle' },
   13: { mag:'on',          matY:{metal:'on',  non:'b05'}, clearY:'cycle' },
@@ -2268,7 +2327,11 @@ function lamp1ClearCont(){ clearLamps(); }
 
 /* --- 사이클 --- */
 async function runCycle(mode){
-  if(running) return;
+  if(running || S.stopped) return;
+  if(!S.works.length || (mode==='연속'&&S.cycles)){
+    $('simBanner').textContent='모형 초기화·재적재 후 시작하세요. 이번에는 새 점수를 기록하지 않습니다.';return;
+  }
+  const startCount=S.cycles;
   running = true; abortRun = false; S.err=null;
   $('btnPB2').disabled = $('btnPB3').disabled = true; $('btnStop').disabled = false;
   $('simBanner').innerHTML = '';
@@ -2286,7 +2349,7 @@ async function runCycle(mode){
       if(abortRun) break;
       // 부가조건2: 가공 하강~상승을 정해진 횟수(times)만큼 반복 (13번은 3회)
       const rep = prob.repeat;
-      if(rep && seq[i]===rep.to && mode==='연속'){
+      if(rep && prob.id!==19 && seq[i]===rep.to && mode==='연속'){
         const a = seq.indexOf(rep.from), b = seq.indexOf(rep.to);
         if(a>=0 && b>a){
           const times = rep.times || 2;           // 이미 1회 지나갔으니 (times-1)회 더 반복
@@ -2333,6 +2396,7 @@ async function runCycle(mode){
     log('컨베이어 정지 — 1사이클 완료', 'g');
     lamp1ClearCycle();             // 사이클 종료 시 소등 대상(재질램프 등)
     S.cycles++; S.ok++;
+    if(prob.id===15&&mode==='연속'&&S.works.length){log('다음 주기 전 2초 대기');await sleep(2000);}
     sGood();
     /* 종료 조건이 문제마다 다르다: 소진까지 / N사이클 / 금속 N개 저장까지 */
     if(mode==='연속' && prob.contCycles && S.cycles >= prob.contCycles){
@@ -2349,22 +2413,24 @@ async function runCycle(mode){
     await sleep(300);
   } while(mode==='연속' && S.works.length && !abortRun);
 
+  if(!abortRun && prob.id===11 && mode==='연속' && S.cntMetal>=2)await sleep(3000);
   if(!abortRun) lamp1ClearCont();   // 연속/단속 정상 종료 시 남은 램프 정리
   draw();
   running = false;
   $('btnPB2').disabled = $('btnPB3').disabled = false; $('btnStop').disabled = true;
 
-  if(!S.err){
-    const isCorrect = JSON.stringify(userSeq || prob.seq) === JSON.stringify(prob.seq);
+  if(abortRun||S.err){S.stopped=true;$('btnPB2').disabled=$('btnPB3').disabled=true;return;}
+  if(!S.err&&S.cycles>startCount){
+    const isCorrect = !userSeq || (userSeq.length===prob.seq.length&&userSeq.every((k,i)=>BLOCKS[k].t===BLOCKS[prob.seq[i]].t));
     /* 6단계도 계급에 반영한다 — 정답 순서로 무사히 완주했을 때만 100점 */
     let simRk = null;
-    if(isCorrect && S.cycles > 0){
+    if(isCorrect && userSeq && S.cycles>startCount){
       saveBest('sim', 100);
       simRk = awardRank(100, '전체 시운전');
     }
     $('simBanner').innerHTML = isCorrect
       ? `<div class="banner ok"><b>정상 동작!</b> ${S.cycles}사이클 완료 — 배출상자 ${S.boxes.eject}, 저장상자 ${S.boxes.keep}.
-          공정순서도와 일치하는 순서입니다.</div>${simRk ? rankBox(simRk) : ''}`
+          ${userSeq?"조립 순서가 일치합니다.":"시범 모드 · 점수를 기록하지 않습니다."}</div>${simRk ? rankBox(simRk) : ''}`
       : `<div class="banner warn"><b>돌기는 했지만</b> 공정순서도와 순서가 다릅니다. 조립 모드에서 정확한 순서를 맞춰 보세요.</div>`;
   }
 }
@@ -2375,11 +2441,10 @@ function estop(){
   abortRun = true;
   S.motor.drill = 0; S.motor.conv = 0;
   setLamp('PL2','off'); setLamp('PL3','off');       // 녹색·황색 소등
-  const steady = ESTOP_RED_STEADY.has(prob.id);
-  setLamp('PL1', steady ? 'on' : (prob.id===2 ? 'b10' : 'b05'));   // 적색 점등/점멸 (2번은 1초)
-  log(`■ 비상정지 — 가공모터·컨베이어 정지, 녹색·황색 소등, 적색 ${steady?'점등':'점멸'}`, 'e');
-  $('simBanner').innerHTML = `<div class="banner warn">비상정지(부가조건3): ${prob.cond.add3}</div>`;
-  setTimeout(()=>{ setLamp('PL1','off'); }, 4000);
+  S.stopped=true;clearLamps();
+  $('btnPB2').disabled=$('btnPB3').disabled=true;
+  log('■ 화면 모형 중단 · 미완료 기록은 채점하지 않습니다.', 'e');
+  $('simBanner').innerHTML = '<div class="banner warn">모형 중단 · 초기화 후 시작하세요. <br>조건 판독용 예시 · '+prob.cond.add3+'</div>';
 }
 
 /* ===================== 결과 ===================== */
@@ -2551,43 +2616,27 @@ renderHome();
 <!-- ══════════ 교사용 — 실습실 장비 연결 (2026-12-03 연수 메모) ══════════ -->
 <section id="equip" class="hide">
   <div style="max-width:860px; margin:0 auto; padding:14px 16px; line-height:1.75">
-    <h2 style="margin:4px 0 6px">🔌 실습실 PLC 연결 — 선생님용</h2>
-    <div class="keys" style="margin-bottom:12px">PLC 교원연수 참가 선생님의 정리 메모(2026-12-03 받음)와 미쓰비시 교재(MELSEC Q · GX Works2)를 바탕으로 했습니다.
-      IP 주소 · 버튼 위치는 <b>그 실습실 기준</b>이니 우리 장비에 맞게 확인하세요. 학생 화면에는 나오지 않습니다.</div>
-    <h3>1. 처음 한 번 — 남은 프로그램 지우기 (CPU 리셋)</h3>
-    <ul>
-      <li>CPU 앞 덮개를 열고 <b>RUN/STOP/RESET</b> 스위치를 RESET 쪽으로 당겼다 놓습니다(메모: 왼쪽으로 약 3초 · 교재: RESET 위치로 약 1초 뒤 STOP).</li>
-      <li>대개는 필요 없고, <b>전 시간 프로그램이 남아 있을 때만</b> 합니다.</li>
-    </ul>
-    <h3>2. PC ↔ PLC 연결</h3>
-    <ul>
-      <li><b>USB</b> — 꽂으면 자동으로 잡힙니다. 네트워크 오류가 날 때만 따로 설정.</li>
-      <li><b>이더넷</b> — PC 의 IPv4 를 <b>직접 입력</b>: 장비 왼쪽 PC <b>192.168.3.10</b>, 오른쪽 PC <b>192.168.3.20</b>(연수 실습실 예).
-        「자동으로 받기」는 PC 1대와 1:1 일 때만 되고, <b>허브로 두 대를 묶으면 안 잡힙니다.</b></li>
-      <li>GX Works2 왼쪽 <b>연결 대상(Connection Destination)</b> → PLC 아이콘 더블클릭 → 허브 연결 항목을 체크하면 허브로 연결됩니다.</li>
-      <li>학생 PC 에 인터넷이 같이 물려 있으면 IP 를 따로 잡아야 해서 번거롭습니다 — <b>실습 중 학생 PC 인터넷은 끊어 두기</b>(메모).</li>
-    </ul>
-    <h3>3. 프로그램 쓰기</h3>
-    <ul>
-      <li>온라인 → PLC 쓰기 창에서 <b>첫 번째 「파라미터+프로그램」</b>을 누르면 아래 항목이 자동으로 골라집니다 → <b>실행</b>.</li>
-    </ul>
+    <h2 style="margin:4px 0 6px">실습실 PLC 연결 전 확인 · 교사용</h2>
+    <p>이 화면은 장비와 통신하지 않는 수업 모형입니다. 실습실 연결은 해당 모델 매뉴얼과 교내 승인 절차를 따릅니다.</p>
+    <h3>1. 수업 자료 확인</h3><p>기종·과제 번호·원본 백업과 사본 이름을 기록합니다. 이전 시간의 프로그램은 임의로 지우지 않습니다.</p>
+    <h3>2. PC와 PLC 구분</h3><p>기기 식별표와 교사 배정표에서 담당 PC와 장비 번호를 대조하세요. 다른 실습실의 주소나 통신 설정을 그대로 사용하지 않습니다.</p>
+    <h3>3. 모의 검토</h3><p>출력 명령과 완료 입력을 구분하고, 오프라인 모의 화면에서 진행 기록을 검산합니다. 실제 장비의 안전 상태는 담당자의 확인이 필요합니다.</p>
     <h3>4. 자주 쓰는 단축키 (GX Works2)</h3>
     <table style="font-size:.9rem">
       <tr><td><b>F4</b></td><td>변환(컴파일) — 회색 줄이 남아 있으면 아직 변환 안 한 것</td></tr>
       <tr><td><b>F3</b></td><td>모니터 시작</td></tr>
       <tr><td><b>F2</b></td><td>모니터 해제(쓰기 모드로)</td></tr>
-      <tr><td><b>Alt → O → W</b></td><td>RUN 중 고쳐 쓰기(온라인 변경) — 단축키가 따로 없어 메뉴 순서로</td></tr>
       <tr><td><b>Ctrl + 화살표</b></td><td>세로줄 긋기 · 그은 데서 다시 움직이면 지우기 (Shift+F9 도 됨)</td></tr>
       <tr><td><b>F7 / F8</b></td><td>코일 넣기(타이머 <b>T1 K30</b> · 카운터 <b>C1 K5</b>) / 응용 명령(<b>RST C1</b> 등)</td></tr>
       <tr><td><b>Insert</b></td><td>삽입 ↔ 덮어쓰기 전환 — 커서가 <b>파란색 = 덮어쓰기</b>, <b>보라색 = 삽입</b>. 덮어쓰기가 덜 헷갈립니다.</td></tr>
     </table>
     <h3>5. 알아 두면 좋은 것</h3>
     <ul>
-      <li>타이머는 <b>0.1초 단위</b> — K30 = 3초. K 는 십진수, 16진수는 H.</li>
+      <li>이 모형의 일반 저속 타이머는 <b>0.1초 단위</b> — K30 = 3초. K 는 십진수, 16진수는 H.</li>
       <li>주소가 겹치지 않게 <b>코멘트(주석)</b>를 붙이면 학생이 읽기 쉽습니다. 프로그램이 길면 보기 메뉴에서 줄 높이를 줄입니다.</li>
-      <li>갑자기 <b>T 나 C 가 안 움직이면</b> PLC 를 껐다 켭니다(메모).</li>
+      <li>예상한 표시가 없으면 현재 시각·스텝·명령·입력을 기록하고 실습을 멈춘 뒤 담당 교사와 대조합니다.</li>
       <li>학생 앱의 <b>「래더 표기」</b> 단추로 래더 글자를 미쓰비시 표기(T1 K20 · SM412 · C1 K5)로 바꿔 보여 줄 수 있습니다.</li>
-      <li>연수 실습실의 I/O 할당 예(입력 X00~X0F · 출력 Y10~Y19)는 학생 앱 1단계 「📋 한 예」에 있습니다. <b>시험 기준은 공개문제 64쪽 표</b>입니다.</li>
+      <li>연수 실습실의 I/O 할당 예(입력 X00~X0F · 출력 Y10~Y19)는 학생 앱 1단계 「📋 한 예」에 있습니다. <b>시험 기준은 해당 회차 문제지와 장비별 배정표</b>입니다.</li>
     </ul>
   </div>
 </section>
@@ -2975,7 +3024,7 @@ function makeQ(){
   if(kind==='next'){
     const i = Math.floor(Math.random() * (p.seq.length-1));
     return { tag:`${p.name} · 공정순서도`,
-      q:`「${blockTitle(p.seq[i])}」 다음 순서는?`,
+      q:`기본 순서 ${i+1}번째 「${blockTitle(p.seq[i])}」 다음은? (부가 반복 제외)`,
       a:blockTitle(p.seq[i+1]) };
   }
   if(kind==='cond'){
@@ -3004,8 +3053,8 @@ function makeQ(){
   }
   if(kind==='judge'){
     return { tag:`${p.name} · 재질 판별`,
-      q:`이 문제에서 <b>배출상자</b>로 보내는 재질은? 그리고 그때 켜지는 센서는?`,
-      a:`${p.ejectMaterial} — ${p.ejectMaterial==='금속' ? 'S3(유도형) ON' : 'S4만 ON, S3는 OFF'}` };
+      q:`기본 분기에서 배출하는 재질은? 모형의 S3과 S4를 함께 읽으세요.`,
+      a:`${p.ejectMaterial} — ${p.ejectMaterial==='금속' ? 'S3·S4 모두 ON' : 'S4만 ON, S3는 OFF'}` };
   }
   const io = pick(IO_TABLE.in.concat(IO_TABLE.out));
   return { tag:'I/O 할당표', q:`<b>${io.sym}</b>은 무엇입니까?`, a:io.fn };
