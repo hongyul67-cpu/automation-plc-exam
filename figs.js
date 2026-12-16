@@ -84,7 +84,36 @@ var FIGS = (function () {
     return s;
   }
 
+  /* 관찰 순서에 맞춰 명령과 위치 피드백 두 줄을 같은 열에서 읽는다. */
+  function signalPair(caption,output,input,labels) {
+    var s=t(240,19,caption,{a:'m',b:1,size:16,c:C.ink});
+    var cols=[184,293,402], y0=[76,135], palette=[C.orange,C.blue], values=[[0,1,1],[0,0,1]];
+    var axis=['명령 전','이동 중','도착 시점'];
+    for(var j=0;j<3;j++){
+      s+=t(cols[j],46,'관찰 '+(j+1)+' · '+axis[j],{a:'m',b:1,size:12,c:C.sub});
+      if(j<2) s+=line(cols[j]+53,35,cols[j]+53,164,{c:C.grid||'#ccd6e2',w:1});
+    }
+    for(var i=0;i<2;i++){
+      var y=y0[i], co=palette[i];
+      s+=box(10,y-19,109,48,{fill:i?C.blueL:C.orangeL,c:co,r:7});
+      s+=t(64,y-3,(i?'입력 ':'출력 ')+(i?input:output),{a:'m',b:1,c:co,size:14,halo:false});
+      s+=t(64,y+16,labels[i],{a:'m',size:12,c:C.ink,halo:false});
+      for(var k=0;k<3;k++){
+        var x=cols[k], on=values[i][k];
+        s+=box(x-38,y-13,76,37,{fill:on?(i?C.blueL:C.orangeL):C.paper,c:on?co:C.sub,r:7,w:on?2:1});
+        s+=t(x,y+6,on?'1 · 켜짐':'0 · 꺼짐',{a:'m',b:1,c:on?co:C.sub,size:14,halo:false});
+      }
+    }
+    s+=t(240,194,'가로로 변화를 읽고, 세로로 같은 순간의 두 표시를 비교하세요.',{a:'m',size:13,c:C.sub});
+    return F.svg(480,211,s);
+  }
   return {
+  supplySignal:{cap:'공급실린더 전진 · 출력과 도착 입력',draw:function(){
+    return signalPair('공급실린더 · 전진할 때의 모의 관찰','SOL1','LS2',['전진 명령','전진 끝']);
+  }},
+  drillSignal:{cap:'가공실린더 하강 · A3에서 A4로',draw:function(){
+    return signalPair('가공실린더 · A3에서 A4로 넘어갈 때','SOL3','LS4',['하강 명령','하강 끝']);
+  }},
 
   /* ─────────── 1단계 · 설비와 I/O ─────────── */
   plant: { learn: ['이 설비가 하는 일'],

@@ -645,11 +645,11 @@ body.teach-open #teachwrap #demo, body.teach-open #teachwrap #quiz, body.teach-o
 <!-- 그림 — 그리는 도구(fig.js)는 links 의 공용 파일, 그림 모음(figs.js)은 이 저장소 것.
      배우기 쪽과 수업 슬라이드가 같은 그림을 쓴다. lesson.js 보다 먼저 부른다. -->
 <script src="https://hongyul67-cpu.github.io/links/fig.js"></script>
-<script src="figs.js?v=1216a"></script>
+<script src="figs.js?v=1216b"></script>
 <!-- 수업 슬라이드 — 예전 board.html 이 index 안으로 들어왔습니다.
      원고(lesson.js)는 이 저장소 것이고, 화면은 links 의 공용 board-pro.js 입니다.
      저장소마다 사본을 두지 않습니다 — 고칠 일이 있으면 links 저장소에서 고칩니다. -->
-<script src="lesson.js?v=1216a"></script>
+<script src="lesson.js?v=1216b"></script>
 <script src="https://hongyul67-cpu.github.io/links/board-pro.js"></script>
 <script>
 /* ===================== 공통 ===================== */
@@ -958,7 +958,7 @@ function openRank(){
    스텝 방식도 더 단순한 B체인에서 먼저 익히고 A체인으로 넘어간다. */
 const STAGE_DEFS = [
   { n:1, key:'io',  t:'설비와 I/O 파악',        d:'설비가 어떻게 생겼고 LS·S·SOL이 뭔지 먼저 눈에 익힙니다.' },
-  { n:2, key:'tst', t:'테스트동작 (B스텝)',     d:'변위단계선도를 B 스텝으로 옮깁니다. 이게 안 되면 실격 — 제일 먼저.' },
+  { n:2, key:'tst', t:'테스트동작 (B스텝)',     d:'변위단계선도를 B 스텝으로 옮깁니다. 이 수업의 첫 실습입니다.' },
   { n:3, key:'asm', t:'공정순서도 읽기',        d:'문제지에 주어지는 순서도를 정확히 읽는 훈련.' },
   { n:4, key:'lad', t:'단속·연속 (A스텝) ★',    d:'본론. 공정순서도를 A1~A12 스텝 래더로 옮깁니다.' },
   { n:5, key:'add', t:'부가조건 구현',          d:'램프 점등·점멸, 반복, 비상정지. 문제마다 다릅니다.' },
@@ -1099,7 +1099,7 @@ function buildLearn(key){
     P1.push(H2('센서 S와 스위치 SW') +
       ioRows(IO_TABLE.in.filter(r=>r.sym.startsWith('S') && !r.sym.startsWith('SW')), '입력') +
       ioRows(IO_TABLE.in.filter(r=>r.sym.startsWith('SW')), '입력') +
-      P('여기서 <b>가장 중요한 게 S3과 S4</b>입니다. 이름만 보면 헷갈리니 <b>실제로 어떻게 생긴 센서인지</b>로 기억하세요.') +
+      P('여기서 <b>모형에서 사용하는 S3과 S4</b>는 각 입력이 뜻하는 역할부터 확인하세요.') +
       P('<b>S3은 유도형</b>이라 <b>금속만</b> 반응합니다. <b>S4는 정전용량형</b>이라 <b>재질과 상관없이 전부</b> 반응합니다.') +
       P('그래서 판별은 이렇게 합니다:<br>· <b>금속 = S3</b><br>· <b>비금속 = S4 · S3̄</b> — 공작물은 왔는데(S4) 금속은 아니다(S3 꺼짐)') +
       TIP('비금속만 잡는 센서는 <b>없습니다.</b> "비금속 = 비금속센서"라고 생각하면 래더가 안 풀립니다. 그리고 개수를 재질 상관없이 셀 때도 <b>S4</b>로 셉니다.') +
@@ -1189,7 +1189,7 @@ function buildLearn(key){
       P('시작 → 공작물 있으면 아래 순서대로 →') +
       `<div class="flow">${prob.seq.map((k,i)=>`<span class="fl past">${i+1}. ${BLOCKS[k].t}</span>`).join('')}</div>` +
       P(`→ 재질 판별 → <b>${prob.ejectMaterial}</b>은 배출실린더가 밀어서 배출박스로, <b>${prob.ejectMaterial==='금속'?'비금속':'금속'}</b>은 컨베이어 끝까지 가서 저장박스로 → 컨베이어 정지`) +
-      (prob.repeat ? TIP(`이 문제에는 <b>${prob.repeat.note}</b>가 붙습니다 — 가공실린더 하강~상승을 지연시간까지 포함해 2번 반복합니다.`) : '') +
+      (prob.repeat ? TIP(`<b>${prob.repeat.note}</b> · ${BLOCKS[prob.repeat.from].t}부터 ${BLOCKS[prob.repeat.to].t}까지가 한 묶음입니다. 첫 동작을 포함해 총 ${prob.repeat.times}회로 셉니다. ${prob.id===19?"19형은 하강 전 PB3 추가 입력이 있는 해당 주기에만 적용합니다.":""}`) : '') +
       TIP('세 문제를 비교해 보세요. 1번은 <b>가공모터 회전 → 1초 지연</b>인데 2번은 <b>1초 지연 → 가공모터 회전</b>으로 뒤집혀 있고, 3번은 <b>공급실린더가 곧바로 후진</b>합니다. 게다가 3번은 <b>배출박스로 가는 재질이 반대</b>입니다.'));
     P1.push(H2('이제 직접 놓아 보면') +
       P('테스트에서는 이 블록들이 섞여서 나옵니다. 순서대로 놓으면 됩니다.') +
@@ -1397,7 +1397,7 @@ function buildIOQs(){
     why:'CYL2·3·4는 편솔입니다. 상승·후진은 별도 출력이 아니라 해당 SOL 출력을 끊으면 스프링이 되돌립니다. 그래서 구동부는 보통 (스텝n · 스텝m̄) → SOL 형태가 됩니다.' });
   qs.push({ q:'공작물이 <b>금속</b>인 것을 알려주는 센서는? <span class="cond">(이 화면의 학습용 센서 배정)</span>', a:'S3',
     pool:['S3','S4','S2','S1'],
-    why:'S3이 유도형이라 <b>금속만</b> 잡습니다. S4는 정전용량형이라 재질과 무관하게 <b>전부</b> 잡습니다. (공개문제 표에는 S3 "비금속 감지"·S4 "금속 감지"로 적혀 있지만 이 화면의 학습 모형은 따로 역할을 배정합니다.)' });
+    why:'S3이 유도형이라 <b>금속만</b> 잡습니다. S4는 정전용량형이라 재질과 무관하게 <b>전부</b> 잡습니다. (참고용 표 1에는 S3 "비금속 감지"·S4 "금속 감지"로 적혀 있지만 이 화면의 학습 모형은 따로 역할을 배정합니다.)' });
   qs.push({ q:'공작물이 <b>비금속</b>인 것은 어떻게 판별합니까?', a:'S4 · S3̄',
     pool:['S4 · S3̄','S3 · S4','S2 · S3̄','S1 · S2'],
     why:'비금속만 잡는 센서는 없습니다. S4로 "공작물이 왔다"를 알고, S3(금속)이 안 켜졌으면 비금속입니다 — 그래서 래더에서 <b>S4 · S3̄</b> 로 겁니다.' });
