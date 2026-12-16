@@ -2303,8 +2303,8 @@ function lamp1Material(mat, ctx){
   if(r.matG) setLamp('PL3', metal ? r.matG.metal : r.matG.non);
   if(r.countY) setLamp('PL2', countMode(r.countY, ctx));
   if(r.countG) setLamp('PL3', countMode(r.countG, ctx));
-  /* 18번: 금속 1개 이상이면 녹색 점멸이 비금속 개수 규칙보다 우선, 아니면 비금속 2개 이상 점등 */
-  if(r.p18G) setLamp('PL3', ctx.cntMetal>=1 ? 'b10' : (ctx.cntNon>=2 ? 'on' : 'off'));
+  /* 18형은 비금속 누적을 황색, 금속 누적을 녹색으로 독립 표시한다. */
+  if(r.p18G) setLamp('PL3', ctx.cntMetal>=1 ? 'b10' : 'off');
   if(r.seq2){                       // 2번: 누적 개수 1소등/2황/3녹/4↑황녹
     const n = ctx.cntMetal + ctx.cntNon;
     setLamp('PL2', (n===2 || n>=4) ? 'on' : 'off');
